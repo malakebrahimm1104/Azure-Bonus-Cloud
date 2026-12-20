@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    image: cloudnotes:1.0
+    container_name: cloudnotes
+    restart: unless-stopped
+    ports:
+      - "80:5000"          # public HTTP -> container port 5000
+    environment:
+      DATA_DIR: /data
+      STORAGE_ACCOUNT: ${STORAGE_ACCOUNT}
+      BLOB_CONTAINER: appfiles
+    volumes:
+      - /mnt/appdata:/data # Azure Managed Data Disk mounted on the VM

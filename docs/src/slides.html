@@ -1,0 +1,95 @@
+<html><head><meta charset="utf-8"><style>@page { size: 13.333in 7.5in; margin: 0; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; color: #1b1b1b; }
+.s { width: 13.333in; height: 7.5in; position: relative; overflow: hidden; page-break-after: always; box-sizing: border-box; padding: 0.35in 0.55in 0.45in; background: #fff; }
+.tt { font-size: 27pt; font-weight: 600; color: #0b4f8a; border-bottom: 3px solid #0078d4; padding-bottom: 6pt; margin-bottom: 12pt; }
+.bd { height: 5.75in; font-size: 14pt; }
+.ft { position: absolute; bottom: 0.15in; left: 0.55in; right: 0.55in; font-size: 9pt; color: #8a8886; border-top: 1px solid #e1dfdd; padding-top: 4pt; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; align-items: start; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.2in; font-size: 13pt; }
+img { border: 1px solid #c8c6c4; display: block; margin-bottom: 6pt; }
+.full .bd img { border: 0; height: 5.75in; width: auto !important; margin: 0 auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12pt; margin-bottom: 8pt; }
+th { background: #0078d4; color: #fff; text-align: left; padding: 5pt 7pt; } td { border-bottom: 1px solid #d6dbe0; padding: 4pt 7pt; vertical-align: top; }
+table.cmp { font-size: 13pt; }
+ul { margin: 0 0 8pt; padding-left: 18pt; } li { margin: 5pt 0; } ul.big li { font-size: 17pt; margin: 10pt 0; }
+.mono { font-family: Consolas, monospace; font-size: 0.85em; background: #f0f2f5; padding: 0 3pt; }
+pre { font-family: Consolas, monospace; background: #0f1419; color: #e6e6e6; padding: 8pt 10pt; border-radius: 5pt; font-size: 12pt; white-space: pre-wrap; }
+pre.cli { font-size: 10.5pt; color: #f9f1a5; line-height: 1.5; }
+.ok { color: #107c10; font-weight: 700; } .bad { color: #a4262c; font-weight: 700; }
+.url { font-family: Consolas, monospace; color: #0078d4; font-size: 11.5pt; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; margin-top: 10pt; }
+.kpis div { background: #eef6fc; border-left: 5px solid #0078d4; padding: 12pt; } .kpis b { display: block; font-size: 28pt; color: #0b4f8a; } .kpis span { font-size: 12pt; color: #3b3a39; }
+.cover { background: linear-gradient(135deg, #0b4f8a 0%, #0078d4 60%, #50a0e6 100%); color: #fff; padding: 1.3in 0.9in; }
+.cover h1 { font-size: 60pt; margin: 10pt 0; } .cover .k { font-size: 15pt; opacity: .9; text-transform: uppercase; letter-spacing: 1pt; }
+.cover .sub { font-size: 22pt; line-height: 1.3; } .cover .who { position: absolute; bottom: 0.8in; font-size: 15pt; opacity: .95; }
+.end { text-align: left; }
+</style></head><body><section class="s cover"><div class="k">CSE363 &mdash; Cloud Computing &middot; Fall 2026/2027</div><h1>Azure Bonus</h1>
+<div class="sub">From AWS to Microsoft Azure: a Dockerised web app with secure networking,<br>persistent storage, RBAC and the Azure CLI</div>
+<div class="who">Mohamed Hany &mdash; 23100836 &nbsp;&middot;&nbsp; Malak Ibrahim &mdash; 23101487<br>Alamein International University &middot; Azure for Students &middot; Denmark East &middot; December 2026</div></section><section class="s "><div class="tt">Goal &amp; what was delivered</div><div class="bd"><div class="g2"><ul class="big">
+<li><b>Compute</b> &mdash; Ubuntu 24.04 VM, Docker app reachable in a browser</li>
+<li><b>Networking</b> &mdash; VNet with public + private subnets, NSGs, SSH from one IP only</li>
+<li><b>Storage</b> &mdash; managed data disk, snapshot &amp; recovery, Blob + SAS</li>
+<li><b>IAM &amp; CLI</b> &mdash; managed identity with least privilege, 47 az commands</li>
+<li><b>Research</b> &mdash; AWS vs Azure comparison: our AWS labs against this implementation</li></ul>
+<div class="kpis"><div><b>77</b><span>commands</span></div><div><b>10</b><span>Azure resources</span></div><div><b>0.82 USD</b><span>spent of 100 USD credit by 20 Dec</span></div><div><b>~0.48 USD</b><span>per day if left running</span></div></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s full"><div class="tt">Architecture</div><div class="bd"><img src="img/architecture.jpg" style="width:100%;max-height:100%;object-fit:contain"></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">1 &middot; Compute: VM choices</div><div class="bd"><div class="g2"><table>
+<tr><th>Choice</th><th>Why</th></tr>
+<tr><td>Denmark East</td><td>University policy allows 5 regions; only Denmark East returned unrestricted B-series sizes (az vm list-skus)</td></tr>
+<tr><td>Standard_B1s</td><td>burstable 1 vCPU/1 GiB, fits a small web app</td></tr>
+<tr><td>Ubuntu 24.04 LTS</td><td>LTS until 2029, Docker in standard repos</td></tr>
+<tr><td>SSH key only</td><td>no passwords; managed identity enabled</td></tr></table><img src="img/B03_portal_vm_overview.jpg" style="width:100%"></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">1 &middot; Docker deployment &mdash; live in the browser</div><div class="bd"><div class="g2"><img src="img/B01_app_home_https_in_chrome.jpg" style="width:100%"><div><ul>
+<li><span class="mono">python:3.12-slim</span> + Flask + Gunicorn, non-root user</li>
+<li><span class="mono">docker compose up -d --build</span> on the VM</li>
+<li>Caddy reverse proxy: HTTPS with a free Let's Encrypt certificate, HTTP &rarr; HTTPS redirect</li>
+<li><span class="mono">/data</span> = managed disk <span class="mono">/mnt/appdata</span></li>
+<li>VM info read live from IMDS</li></ul>
+<p class="url">https://cloudnotes-zes25.denmarkeast.cloudapp.azure.com</p><img src="img/B02_app_health_endpoint.jpg" style="width:100%"></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">2 &middot; Networking: VNet, subnets, NSGs</div><div class="bd"><div class="g2"><img src="img/A03_portal_vnet_subnets_public_private.jpg" style="width:100%"><img src="img/A04_portal_nsg_public_inbound_rules.jpg" style="width:100%"></div>
+<p>public 10.10.1.0/24 &middot; private 10.10.2.0/24 (no public IPs, no default outbound, only web tier on 5432/6379) &middot; NSGs at subnet level</p></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">2 &middot; Security proven with IP flow verify</div><div class="bd"><div class="g2"><div><table>
+<tr><th>Packet</th><th>Result</th><th>Rule</th></tr>
+<tr><td>8.8.8.8 &rarr; :22</td><td class="bad">Deny</td><td>Deny-All-Other-Internet</td></tr>
+<tr><td>admin IP &rarr; :22</td><td class="ok">Allow</td><td>Allow-SSH-AdminIP</td></tr>
+<tr><td>8.8.8.8 &rarr; :80</td><td class="ok">Allow</td><td>Allow-HTTP-Internet</td></tr>
+<tr><td>Internet &rarr; :5000</td><td class="bad">timeout</td><td>not opened</td></tr></table>
+<p><b>AWS mapping:</b> VNet = VPC, NSG = Security Group + NACL (allow <i>and</i> deny, priorities), IP flow verify = Reachability Analyzer</p></div><img src="img/A06_portal_nic_effective_security_rules.jpg" style="width:100%"></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">3 &middot; Managed disk &amp; persistence</div><div class="bd"><div class="g2"><img src="img/C01_portal_vm_disks_data_disk_attached.jpg" style="width:100%"><div><ul>
+<li>4 GiB Standard SSD, LUN 0 &rarr; <span class="mono">/dev/sdc</span>, ext4, fstab by UUID</li>
+<li>SQLite <span class="mono">notes.db</span> on the disk</li>
+<li>Container recreated + VM rebooted &rarr; still <b>3 notes</b></li>
+<li><span class="mono">/dev/sdb</span> = temporary disk, never used for data</li></ul><img src="img/C02_app_notes_before_snapshot.jpg" style="width:100%"></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">3 &middot; Snapshot &amp; recovery</div><div class="bd"><div class="g3"><div><img src="img/C02_app_notes_before_snapshot.jpg" style="width:100%"><p>1. 3 notes &rarr; <span class="mono">az snapshot create --incremental</span></p></div>
+<div><img src="img/C04_app_after_data_loss.jpg" style="width:100%"><p>2. notes.db deleted &rarr; <b class="bad">0 notes</b></p></div>
+<div><img src="img/C06_app_after_recovery.jpg" style="width:100%"><p>3. disk from snapshot &rarr; attach LUN 1 &rarr; copy back &rarr; <b class="ok">3 notes</b></p></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">3 &middot; Blob Storage &amp; SAS</div><div class="bd"><div class="g2"><div><img src="img/D01_portal_storage_account_overview.jpg" style="width:100%"><ul>
+<li>HTTPS only, TLS 1.2, <b>no anonymous access, no account keys</b></li>
+<li>upload with <span class="mono">--auth-mode login</span></li>
+<li>user-delegation SAS: read-only, one blob, 2 h</li></ul></div><div><table>
+<tr><th>Request</th><th>HTTP</th></tr><tr><td>with SAS</td><td class="ok">200</td></tr>
+<tr><td>without SAS</td><td class="bad">409 PublicAccessNotPermitted</td></tr>
+<tr><td>SAS edited r&rarr;rw</td><td class="bad">403 signature mismatch</td></tr>
+<tr><td>SAS expired</td><td class="bad">403 expired</td></tr></table><img src="img/D05_browser_blob_with_SAS_200.jpg" style="width:100%"></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">4 &middot; RBAC &amp; least privilege</div><div class="bd"><div class="g2"><div><img src="img/E02_portal_container_IAM_role_assignments.jpg" style="width:100%"><table>
+<tr><th>Principal</th><th>Role</th><th>Scope</th></tr>
+<tr><td>VM managed identity</td><td>Storage Blob Data Reader</td><td>container appfiles</td></tr>
+<tr><td>my user</td><td>Storage Blob Data Contributor</td><td>storage account</td></tr></table></div>
+<div><img src="img/D03_app_files_managed_identity.jpg" style="width:100%"><pre>READ  : list blobs  -> HTTP 200
+WRITE : upload      -> HTTP 403
+DELETE: delete      -> HTTP 403
+AuthorizationPermissionMismatch</pre></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">4 &middot; Azure CLI</div><div class="bd"><div class="g2"><pre class="cli">az group create -n rg-cse363-azure-bonus -l denmarkeast
+az network vnet create ... --subnet-name snet-public
+az network nsg rule create ... --source-address-prefixes &lt;myIP&gt;/32 --destination-port-ranges 22
+az vm create ... --image Ubuntu2404 --size Standard_B1s --assign-identity [system]
+az disk create / az vm disk attach / az snapshot create
+az storage account create ... --allow-shared-key-access false
+az storage blob generate-sas ... --as-user --permissions r
+az role assignment create --role "Storage Blob Data Reader" --scope .../containers/appfiles
+az network watcher test-ip-flow ...
+az rest --method put .../budgets/budget-cse363-bonus</pre>
+<ul><li>77 commands, documented with their output</li><li>services: group, network, vm, disk, snapshot, storage, role, ad, provider, rest</li>
+<li>full list with explanations: <i>Azure_Bonus_CLI_Commands.pdf</i></li><li>reproducible: <span class="mono">scripts/all-commands.ps1</span></li></ul></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">5 &middot; AWS vs Azure</div><div class="bd"><table class="cmp">
+<tr><th>Area</th><th>AWS (our labs)</th><th>Azure (this bonus)</th><th>Observed</th></tr>
+<tr><td>Compute</td><td>Lab 1: t3.micro, Amazon Linux 2023, user data. Lab 3: Nginx container</td><td>B1s, Ubuntu 24.04, Docker Compose</td><td>same 1 GiB, 2 vs 1 vCPU; Azure sizes depend on region and subscription</td></tr>
+<tr><td>Networking</td><td>Lab 1: ready Lab VPC, security group with HTTP 80</td><td>own VNet, 2 subnets, NSGs</td><td>SG: allow rules on the instance; NSG: allow + deny on the subnet</td></tr>
+<tr><td>Storage</td><td>Lab 2: 1 GiB EBS, snapshot, restored volume</td><td>4 GiB managed disk, snapshot, Blob + SAS</td><td>same recovery steps; UUID in fstab survived a device rename</td></tr>
+<tr><td>IAM</td><td>prepared lab account (IAM not practised)</td><td>managed identity + RBAC</td><td>Owner &ne; blob data access</td></tr>
+<tr><td>Pricing</td><td>t3.micro 0.0104 USD/h</td><td>B1s ~0.0108 USD/h</td><td>resource group: delete everything at once</td></tr>
+<tr><td>Admin</td><td>console wizards</td><td>Azure CLI</td><td>console shows all options on one page; CLI steps are repeatable</td></tr></table></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">Cost &amp; cleanup</div><div class="bd"><div class="g2"><div><table>
+<tr><th>Resource</th><th>USD/month</th></tr><tr><td>B1s VM</td><td>~7.9</td></tr><tr><td>Static public IP</td><td>3.65</td></tr>
+<tr><td>OS disk E4</td><td>2.40</td></tr><tr><td>Data disk E1</td><td>0.30</td></tr><tr><td>Snapshot + blobs</td><td>&lt;0.02</td></tr>
+<tr><td><b>Total</b></td><td><b>~14.3</b></td></tr></table>
+<pre class="cli">az group delete -n rg-cse363-azure-bonus --yes</pre></div><div><img src="img/F03_portal_education_credit.jpg" style="width:100%"><img src="img/F01_portal_budget.jpg" style="width:100%"></div></div></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s "><div class="tt">Problems &amp; lessons learned</div><div class="bd"><table><tr><td><b>App did not open on a phone</b></td><td>Opened TCP 443 in nsg-public (step 1.19) and added a Caddy reverse-proxy container that gets a Let&#x27;s Encrypt certificate automatically and redirects HTTP to HTTPS (steps 2.10-2.13).</td></tr><tr><td><b>Storage account creation returned SubscriptionNotFound</b></td><td>The Microsoft.Storage resource provider had never been registered on the new student subscription. Fixed with az provider register --namespace Microsoft.Storage --wait (step 3.7), then the same command succeeded.</td></tr><tr><td><b>Auto-shutdown not supported in Denmark East</b></td><td>Kept the VM running for the demo and used a Cost Management budget + one-command cleanup (az group delete) for cost control.</td></tr><tr><td><b>az consumption budget create rejected</b></td><td>The CLI command uses an outdated API version. The budget was created through the Cost Management REST API with az rest (step 5.1).</td></tr><tr><td><b>Only one allowed region offers cheap VM sizes</b></td><td>Chose Denmark East for every resource (VM, disks, storage, network) so that nothing crosses regions.</td></tr><tr><td><b>First az vm create could not read the SSH public key</b></td><td>The Windows user folder name contains a &#x27;$&#x27; character, which PowerShell expanded inside the key path, so az received a wrong path. Copying the public key to scripts/cloudnotes_azure.pub and passing that path fixed it (the Ed25519 key itself was accepted).</td></tr></table></div><div class="ft">CSE363 &middot; Azure Bonus &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487)</div></section><section class="s cover end"><h1>Thank you</h1><div class="sub">Live demo: https://cloudnotes-zes25.denmarkeast.cloudapp.azure.com</div>
+<div class="who">Questions?</div></section></body></html>

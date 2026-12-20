@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Blob container: {{ account }}/{{ container }}</h2>
+  <p class="muted">Listed with the VM's <b>system-assigned managed identity</b> (OAuth token from IMDS).
+    RBAC role: <b>Storage Blob Data Reader</b>, scoped to this container only. No keys are stored in the app.</p>
+  {% if error %}
+    <p class="err">Access failed: {{ error }}</p>
+  {% else %}
+    <p class="ok">✔ Authorized via Azure RBAC</p>
+    <table>
+      <tr><th>Blob</th><th>Size (bytes)</th><th>Last modified</th></tr>
+      {% for b in blobs %}
+      <tr><td>{{ b.name }}</td><td>{{ b.size }}</td><td class="muted">{{ b.modified }}</td></tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">Container is empty.</td></tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+[
+ {
+  "id": "0.1",
+  "section": "Preparation",
+  "title": "Install the Azure CLI on Windows",
+  "why": "Azure CLI (az) was not installed on the laptop, so it was installed with the Windows package manager.",
+  "cmd": "winget install -e --id Microsoft.AzureCLI --accept-source-agreements --accept-package-agreements --silent --disable-interactivity",
+  "output": "Successfully verified installer hash\nStarting package install...\nSuccessfully installed",
+  "ok": true,
+  "time": "2026-12-18 21:20:00",
+  "summarised": true
+ },
+ {
+  "id": "0.2",
+  "section": "Preparation",
+  "title": "Sign in to Azure with the university account",
+  "why": "Device-code login: the CLI shows a code, the user enters it at login.microsoft.com/device and signs in with the AIU account (MFA). The CLI then receives an Entra ID token.",
+  "cmd": "az login --use-device-code -o table",
+  "output": "To sign in, use a web browser to open the page https://login.microsoft.com/device and enter the code ********* to authenticate.\nCloudName    IsDefault    Name                State    TenantDefaultDomain    TenantDisplayName\n-----------  -----------  ------------------  -------  ---------------------  --------------------------------\nAzureCloud   True         Azure for Students  Enabled  Aiu.edu.eg             Alamein International University",
+  "ok": true,
+  "time": "2026-12-18 21:50:00",
+  "summarised": true
+ },
+ {
+  "id": "0.3",
+  "section": "Preparation",
+  "title": "Check the active subscription and my role",
+  "why": "Confirms we are on the 'Azure for Students' subscription (100 USD credit) and that my account is Owner of it.",
+  "cmd": "az account show --query \"{sub:name, user:user.name}\" -o json ; az role assignment list --all --assignee <my-object-id> -o table",
+  "output": "{\n  \"sub\": \"Azure for Students\",\n  \"user\": \"mohamed.abdelhaleem.2024@Aiu.edu.eg\"\n}\nRole    Scope\n------  ---------------------------------------------------\nOwner   /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5",
+  "ok": true,
+  "time": "2026-12-18 21:51:00",
+  "summarised": true
+ },
+ {
+  "id": "0.4",
+  "section": "Preparation",
+  "title": "Discover the allowed regions (Azure Policy)",
+  "why": "Student subscriptions are restricted by an 'Allowed resource deployment regions' policy assigned by the university/Microsoft. Deploying anywhere else would fail.",
+  "cmd": "az policy assignment list --query \"[].{name:displayName, params:parameters}\" -o json",
+  "output": "[\n  {\n    \"name\": \"Allowed resource deployment regions\",\n    \"params\": {\n      \"listOfAllowedLocations\": {\n        \"value\": [\"polandcentral\", \"spaincentral\", \"austriaeast\", \"denmarkeast\", \"italynorth\"]\n      }\n    }\n  }\n]",
+  "ok": true,
+  "time": "2026-12-18 21:52:00",
+  "summarised": true
+ },
+ {
+  "id": "0.5",
+  "section": "Preparation",
+  "title": "Find a region where cheap B-series VMs are offered",
+  "why": "For each allowed region, list the B-series sizes that have no restriction for this subscription. Only Denmark East returned any; the query came back empty for the other four allowed regions, so Denmark East was chosen.",
+  "cmd": "foreach ($l in 'polandcentral','italynorth','spaincentral','austriaeast','denmarkeast') { az vm list-skus -l $l --resource-type virtualMachines --query \"[?starts_with(name,'Standard_B') && length(restrictions)==`0`].name\" -o tsv }",
+  "output": "polandcentral : \nitalynorth : \nspaincentral : \naustriaeast : \ndenmarkeast : Standard_B1ls, Standard_B1ms, Standard_B1s, Standard_B2ats_v2, Standard_B2als_v2, Standard_B2as_v2, ...",
+  "ok": true,
+  "time": "2026-12-18 21:55:00",
+  "summarised": true
+ },
+ {
+  "id": "0.6",
+  "section": "Preparation",
+  "title": "Create an SSH key pair for the VM",
+  "why": "Ed25519 key pair created in quiet mode (-q prints nothing); the public key is placed on the VM, the private key stays on the laptop (~/.ssh). Password login is disabled on the VM.",
+  "cmd": "ssh-keygen -t ed25519 -f ~/.ssh/cloudnotes_azure -N '\"\"' -C cloudnotes-azure -q",
+  "output": "",
+  "ok": true,
+  "time": "2026-12-18 21:58:00",
+  "summarised": true
+ },
+ {
+  "id": "0.7",
+  "section": "Preparation",
+  "title": "Build and test the Docker image locally first",
+  "why": "Smoke test of the application container on the laptop before deploying it to Azure.",
+  "cmd": "docker build -t cloudnotes:test ./app ; docker run -d --name cn-test -p 5055:5000 cloudnotes:test ; curl http://127.0.0.1:5055/health",
+  "output": "sha256:d60b0f8e4dd4...\n{\"db\":\"/data/notes.db\",\"notes\":0,\"status\":\"ok\",\"vm\":{\"error\":\"HTTPConnectionPool(host='169.254.169.254', port=80): Max retries exceeded ... Connection refused\"}}   <- expected: IMDS only exists inside Azure",
+  "ok": true,
+  "time": "2026-12-18 21:48:00",
+  "summarised": true
+ },
+ {
+  "id": "2.8b",
+  "section": "Compute",
+  "title": "Add sample notes through the web application (3 requests, one shown)",
+  "why": "Three HTTP POST requests store notes in SQLite on the managed disk (they are used later in the persistence and snapshot tests).",
+  "cmd": "curl -X POST --data-urlencode \"text=First note saved on the Azure managed disk\" http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/",
+  "output": "",
+  "ok": true,
+  "time": "2026-12-18 22:07:10",
+  "summarised": true
+ }
+]

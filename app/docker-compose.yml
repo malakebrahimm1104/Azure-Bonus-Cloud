@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    image: cloudnotes:1.0
+    container_name: cloudnotes
+    restart: unless-stopped
+    expose:
+      - "5000"             # only reachable by Caddy on the internal Docker network
+    environment:
+      DATA_DIR: /data
+      STORAGE_ACCOUNT: ${STORAGE_ACCOUNT}
+      BLOB_CONTAINER: appfiles
+    volumes:
+      - /mnt/appdata:/data # Azure Managed Data Disk mounted on the VM
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"            # HTTP -> redirected to HTTPS (+ ACME challenge)
+      - "443:443"          # HTTPS with a Let's Encrypt certificate
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data   # certificates and keys
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

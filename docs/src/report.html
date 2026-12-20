@@ -1,0 +1,291 @@
+<html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.2pt; color: #1b1b1b; line-height: 1.42; margin: 0; }
+h1 { font-size: 19pt; color: #0b4f8a; margin: 0 0 6pt; }
+h2 { font-size: 14pt; color: #0b4f8a; border-bottom: 2px solid #0078d4; padding-bottom: 3pt; margin: 14pt 0 6pt; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #004578; margin: 10pt 0 4pt; page-break-after: avoid; }
+p { margin: 4pt 0 6pt; text-align: justify; }
+ul { margin: 3pt 0 6pt 0; padding-left: 16pt; } li { margin: 1.5pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 5pt 0 8pt; font-size: 9pt; page-break-inside: avoid; }
+th { background: #0078d4; color: #fff; text-align: left; padding: 4pt 5pt; font-weight: 600; }
+td { border-bottom: 1px solid #d6dbe0; padding: 3.5pt 5pt; vertical-align: top; }
+tr { page-break-inside: avoid; }
+tr:nth-child(even) td { background: #f5f8fb; }
+code, .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 8.6pt; background: #f0f2f5; padding: 0 2pt; border-radius: 2pt; }
+pre { font-family: Consolas, monospace; font-size: 8pt; background: #0f1419; color: #e6e6e6; padding: 6pt 8pt; border-radius: 4pt; white-space: pre-wrap; word-break: break-all; margin: 3pt 0 6pt; }
+figure { margin: 6pt 0 10pt; page-break-inside: avoid; text-align: center; }
+figure img { border: 1px solid #c8c6c4; }
+figcaption { font-size: 8.6pt; color: #3b3a39; margin-top: 3pt; text-align: center; }
+.fn { color: #8a8886; font-family: Consolas, monospace; font-size: 7.5pt; }
+.box { border-left: 4px solid #0078d4; background: #eef6fc; padding: 5pt 9pt; margin: 6pt 0; page-break-inside: avoid; }
+.ok { color: #107c10; font-weight: 600; } .bad { color: #a4262c; font-weight: 600; } .warn { color: #986f0b; font-weight: 600; }
+.pb { page-break-before: always; }
+.small { font-size: 8.6pt; color: #605e5c; }
+
+body { font-size: 9.3pt; line-height: 1.36; } table { font-size: 8.2pt; } td { padding: 2.5pt 4pt; } th { padding: 3pt 4pt; }
+h2 { font-size: 13pt; margin: 10pt 0 4pt; } h3 { font-size: 10.5pt; margin: 7pt 0 3pt; } p { margin: 3pt 0 4pt; }
+.box { padding: 4pt 8pt; margin: 4pt 0; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .k { color:#0078d4; font-size: 11pt; letter-spacing: .5pt; text-transform: uppercase; font-weight:600 }
+.cover h1 { font-size: 30pt; line-height: 1.1; margin: 8pt 0 10pt; }
+.cover .sub { font-size: 14pt; color:#3b3a39 }
+.cover table td { font-size: 10.5pt; border: 0; padding: 3pt 0; background: none !important }
+</style></head><body>
+
+<section class="cover">
+  <div class="k">CSE363 &mdash; Cloud Computing &middot; Fall 2026/2027</div>
+  <h1>Azure Bonus (5 Marks)<br>Technical Report</h1>
+  <div class="sub">Transferring AWS cloud knowledge to Microsoft Azure: deploying a Dockerised web application with
+  secure networking, persistent storage, RBAC and the Azure CLI &mdash; and comparing it with AWS.</div>
+  <img src="img/architecture.jpg" style="width:100%;margin:16pt 0;border:1px solid #c8c6c4">
+  <table style="width:auto">
+    <tr><td style="width:150px"><b>Students</b></td><td>Mohamed Hany &mdash; 23100836</td></tr>
+    <tr><td></td><td>Malak Ibrahim &mdash; 23101487</td></tr>
+    <tr><td><b>University</b></td><td>Alamein International University (AIU)</td></tr>
+    <tr><td><b>Subscription</b></td><td>Azure for Students (100 USD credit)</td></tr>
+    <tr><td><b>Region</b></td><td>Denmark East (denmarkeast)</td></tr>
+    <tr><td><b>Live application</b></td><td><span class="mono">https://cloudnotes-zes25.denmarkeast.cloudapp.azure.com</span></td></tr>
+    <tr><td><b>Date</b></td><td>18 December 2026</td></tr>
+  </table>
+</section>
+
+<h2 class="pb">1. Introduction and objectives</h2>
+<p>The goal of this bonus is to show that the cloud concepts studied on AWS (our labs covered EC2, EBS and Docker)
+can be transferred to a second provider. A small but complete web application, <b>CloudNotes</b> (Python Flask +
+Gunicorn, packaged with Docker), was deployed on an Azure Linux virtual machine. Around it, every area of the
+assignment was implemented and <b>verified with tests</b>, not only configured:</p>
+<table>
+<tr><th style="width:24%">Requirement</th><th>What was built</th><th style="width:21%">Proof</th></tr>
+<tr><td>1. Compute &amp; deployment</td><td>Ubuntu 24.04 VM (Standard_B1s), Docker Engine + Compose, app published over HTTPS (Caddy + Let's Encrypt) with a DNS name</td><td>Fig. B01-B05, steps 2.x</td></tr>
+<tr><td>2. Networking &amp; security</td><td>VNet with public + private subnets, two subnet-level NSGs, SSH limited to one /32, IP-flow tests</td><td>Fig. A01-A06, steps 1.x</td></tr>
+<tr><td>3. Storage &amp; persistence</td><td>Managed data disk for app data, reboot test, incremental snapshot, simulated loss + recovery; Storage Account + private Blob container + SAS</td><td>Fig. C01-C06, D01-D06, steps 3.x</td></tr>
+<tr><td>4. IAM &amp; Azure CLI</td><td>Managed identity with container-scoped read-only role, data role for the admin; 47 az commands over 14 command groups</td><td>Fig. E01-E03, steps 4.x</td></tr>
+<tr><td>5. Comparison</td><td>AWS vs Azure in six areas: our EC2, EBS and Docker labs against this implementation</td><td>Section 7</td></tr>
+</table>
+<p>The 77 commands were run from PowerShell on the laptop and are listed in order in <i>Azure_Bonus_CLI_Commands.pdf</i> with
+their logged output (the few preparation steps that were summarised afterwards are marked). The finished deployment was then tested from Azure Cloud
+Shell; those screenshots, the portal and the browser are in Appendix A.</p>
+
+<h2>2. Architecture</h2>
+<p>All resources live in one resource group, <span class="mono">rg-cse363-azure-bonus</span>, in <b>Denmark East</b>
+(the diagram on the cover shows the relationships). Users reach the static Standard public IP on ports 80/443 (Caddy, HTTPS); NSG
+<span class="mono">nsg-public</span> lets the traffic into <span class="mono">snet-public</span> where the VM runs the
+<span class="mono">cloudnotes</span> container. The container stores its SQLite database on a separate managed data disk
+mounted at <span class="mono">/mnt/appdata</span>. The VM's system-assigned managed identity reads the private blob
+container through Azure RBAC, and temporary external access to a blob is granted with a user-delegation SAS.
+<span class="mono">snet-private</span> is the isolated backend tier.</p>
+<table>
+<tr><th>Resource</th><th>Name</th><th>Key configuration</th><th>AWS equivalent</th></tr>
+<tr><td>Resource group</td><td class="mono">rg-cse363-azure-bonus</td><td>tags project/owner/env; one-command cleanup</td><td>(tags / CloudFormation stack)</td></tr>
+<tr><td>Virtual network</td><td class="mono">vnet-cloudnotes</td><td>10.10.0.0/16</td><td>VPC</td></tr>
+<tr><td>Public subnet</td><td class="mono">snet-public</td><td>10.10.1.0/24, nsg-public</td><td>public subnet + IGW route</td></tr>
+<tr><td>Private subnet</td><td class="mono">snet-private</td><td>10.10.2.0/24, nsg-private, no default outbound, Storage service endpoint</td><td>private subnet</td></tr>
+<tr><td>Network security groups</td><td class="mono">nsg-public, nsg-private</td><td>stateful, priority-ordered allow/deny rules</td><td>Security Group + NACL</td></tr>
+<tr><td>Public IP</td><td class="mono">pip-cloudnotes</td><td>Standard, static 9.205.26.179, DNS cloudnotes-zes25</td><td>Elastic IP</td></tr>
+<tr><td>Virtual machine</td><td class="mono">vm-cloudnotes</td><td>Ubuntu 24.04, Standard_B1s, SSH key, managed identity</td><td>EC2 t3.micro / t2.micro</td></tr>
+<tr><td>OS disk</td><td class="mono">osdisk-cloudnotes</td><td>30 GiB Standard SSD (E4)</td><td>EBS root volume</td></tr>
+<tr><td>Data disk</td><td class="mono">disk-appdata</td><td>4 GiB Standard SSD (E1), LUN 0, ext4</td><td>EBS gp3 volume</td></tr>
+<tr><td>Snapshot</td><td class="mono">snap-appdata-1</td><td>incremental, Standard_LRS</td><td>EBS snapshot</td></tr>
+<tr><td>Storage account</td><td class="mono">stcloudnoteszes25</td><td>StorageV2 LRS, HTTPS/TLS1.2, no anonymous, no shared key</td><td>S3 (account level)</td></tr>
+<tr><td>Blob container</td><td class="mono">appfiles</td><td>private</td><td>S3 bucket</td></tr>
+<tr><td>Budget</td><td class="mono">budget-cse363-bonus</td><td>15 USD/month on the RG</td><td>AWS Budgets</td></tr>
+</table>
+
+<h2>3. Compute and application deployment</h2>
+<h3>3.1 Choice of VM size, operating system and region</h3>
+<table>
+<tr><th style="width:17%">Decision</th><th style="width:22%">Choice</th><th>Justification</th></tr>
+<tr><td>Region</td><td>Denmark East</td><td>The subscription has an Azure Policy <i>Allowed resource deployment regions</i> that only permits
+polandcentral, spaincentral, austriaeast, denmarkeast and italynorth (step 0.4). <span class="mono">az vm list-skus</span> returned unrestricted
+B-series sizes only for Denmark East; the result was empty for the other four regions (step 0.5). Every resource is in the same region to avoid cross-region traffic and latency.</td></tr>
+<tr><td>Size</td><td>Standard_B1s<br>1 vCPU, 1 GiB</td><td>Burstable B-series is designed for low average CPU with short peaks &mdash; exactly a small web app. It costs
+about 0.011 USD/h in nearby Nordic regions. 1 GiB was enough to build the image and run 2 Gunicorn workers plus Caddy. Note: the portal shows that B1s is scheduled for
+retirement in 2028, so a future deployment should use B2ats_v2 (Fig. B03).</td></tr>
+<tr><td>OS</td><td>Ubuntu Server 24.04 LTS</td><td>Long-term support until 2029, official Azure image with the Azure Linux agent, Docker available from the standard
+repositories.</td></tr>
+<tr><td>Access</td><td>SSH key (Ed25519)</td><td>Password authentication disabled; the key is the only way in, and only from the admin IP (Section 4).</td></tr>
+<tr><td>Disks</td><td>Standard SSD</td><td>Cheaper than Premium SSD and sufficient for this workload; the small 4 GiB data disk keeps data separate from the OS.</td></tr>
+</table>
+<h3>3.2 Deployment with Docker</h3>
+<p>The VM was created with one <span class="mono">az vm create</span> command (step 2.2) into the existing subnet, with the existing public
+IP, without a NIC-level NSG (the subnet NSG already protects it) and with <span class="mono">--assign-identity [system]</span>.
+A script (<span class="mono">scripts/vm-setup.sh</span>, step 3.4) formatted and mounted the data disk and installed Docker Engine and the Compose
+plugin from the Ubuntu repositories. The application source was copied with <span class="mono">scp</span> and started with
+<span class="mono">docker compose up -d --build</span> (step 2.6). The image is based on <span class="mono">python:3.12-slim</span>, runs as a
+non-root user (uid 1000), uses Gunicorn with 2 workers, mounts
+<span class="mono">/mnt/appdata</span> as <span class="mono">/data</span> and uses <span class="mono">restart: unless-stopped</span> so the app comes
+back automatically after a reboot. A second container, <b>Caddy</b> (<span class="mono">caddy:2-alpine</span>), is the reverse proxy: it publishes
+ports 80 and 443, obtains and renews a free <b>Let's Encrypt</b> TLS certificate automatically, redirects HTTP to HTTPS (308) and forwards
+requests to Flask on the internal Docker network (port 5000 is not published on the host).</p>
+<h3>3.3 Accessibility (desktop and mobile)</h3>
+<p>The app answers on <span class="mono">https://cloudnotes-zes25.denmarkeast.cloudapp.azure.com</span> with HTTP 200 (steps 2.8, 2.12). The first version served plain HTTP only; on a phone,
+Chrome tried <span class="mono">https://</span> first and failed with <i>ERR_CONNECTION_TIMED_OUT</i> because port 443 was closed. Adding the
+NSG rule for 443 and Caddy fixed it: the certificate is <i>CN=cloudnotes-zes25.denmarkeast.cloudapp.azure.com</i>, issued by Let's Encrypt,
+TLS 1.3 (step 2.13), so every browser trusts it. The page shows the notes, a form to add notes, a <span class="mono">/files</span> page and a
+<span class="mono">/health</span> JSON endpoint; VM details are read live from the Azure Instance Metadata Service (IMDS). A CSS media query switches to a one-column layout on phones (steps 2.14-2.15, Fig. B07).</p>
+
+
+<h2>4. Networking and security</h2>
+<p>The VNet <span class="mono">10.10.0.0/16</span> has a public-facing subnet <span class="mono">10.10.1.0/24</span> and a private subnet
+<span class="mono">10.10.2.0/24</span>. Each subnet has its own NSG attached at subnet level, so any NIC placed in it is protected automatically.</p>
+<table>
+<tr><th>NSG</th><th>Prio</th><th>Name</th><th>Source</th><th>Port</th><th>Action</th><th>Reason</th></tr>
+<tr><td rowspan="4">nsg-public</td><td>100</td><td>Allow-HTTP-Internet</td><td>Internet</td><td>80/TCP</td><td class="ok">Allow</td><td>redirect to HTTPS + certificate challenge</td></tr>
+<tr><td>105</td><td>Allow-HTTPS-Internet</td><td>Internet</td><td>443/TCP</td><td class="ok">Allow</td><td>public web app over TLS</td></tr>
+<tr><td>110</td><td>Allow-SSH-AdminIP</td><td>102.41.128.224/32</td><td>22/TCP</td><td class="ok">Allow</td><td>administration only from my IP</td></tr>
+<tr><td>4000</td><td>Deny-All-Other-Internet</td><td>Internet</td><td>any</td><td class="bad">Deny</td><td>explicit default-deny</td></tr>
+<tr><td rowspan="2">nsg-private</td><td>100</td><td>Allow-From-Public-Subnet</td><td>10.10.1.0/24</td><td>5432, 6379</td><td class="ok">Allow</td><td>only the web tier may reach DB/cache ports</td></tr>
+<tr><td>4000</td><td>Deny-Internet-Inbound</td><td>Internet</td><td>any</td><td class="bad">Deny</td><td>no Internet ingress at all</td></tr>
+</table>
+<p><b>Restricting administrative access.</b> SSH is the only management port and it is accepted from a single /32. The VM accepts keys only.
+The container port 5000 is not exposed (step 1.18 times out). The private subnet additionally has <span class="mono">defaultOutboundAccess=false</span>
+and holds no public IPs; it is reserved for a backend tier (kept empty to save credit) and has a <span class="mono">Microsoft.Storage</span>
+service endpoint so a future backend reaches Storage over the Azure backbone.</p>
+<p><b>Verification.</b> Network Watcher <i>IP flow verify</i> was used like a firewall unit test (steps 1.15-1.17):</p>
+<table>
+<tr><th>Simulated packet</th><th>Result</th><th>Deciding rule</th></tr>
+<tr><td>8.8.8.8 &rarr; 10.10.1.4:22 (SSH from a random Internet host)</td><td class="bad">Deny</td><td>Deny-All-Other-Internet</td></tr>
+<tr><td>102.41.128.224 &rarr; 10.10.1.4:22 (SSH from the admin IP)</td><td class="ok">Allow</td><td>Allow-SSH-AdminIP</td></tr>
+<tr><td>8.8.8.8 &rarr; 10.10.1.4:80 (HTTP from the Internet)</td><td class="ok">Allow</td><td>Allow-HTTP-Internet</td></tr>
+</table>
+<div class="box"><b>VNet/NSG vs AWS VPC/Security Groups.</b> A VNet is the equivalent of a VPC and a subnet of a VPC subnet, but Azure subnets span the whole
+region (AWS subnets live in one Availability Zone) and there is no Internet Gateway or route-table entry to make a subnet "public":
+a subnet is public only because resources in it get a public IP and the NSG allows the traffic. An NSG combines the roles of a
+Security Group (stateful) and a Network ACL (explicit allow <i>and</i> deny rules evaluated by priority), and can be attached to a subnet
+(like a NACL) or a NIC (like a Security Group). AWS Security Groups only allow; denies need NACLs, which are stateless.
+Azure service tags (<span class="mono">Internet</span>, <span class="mono">VirtualNetwork</span>) play the role of AWS prefix lists,
+and IP flow verify is the counterpart of the VPC Reachability Analyzer.</div>
+
+
+<h2>5. Storage and data persistence</h2>
+<h3>5.1 Managed disk for persistent application data</h3>
+<p>A 4 GiB Standard SSD managed disk was created and attached at LUN 0 (steps 3.1-3.2). On the VM it appeared as <span class="mono">/dev/sdc</span>
+(<span class="mono">/dev/sdb</span> is Azure's temporary resource disk, which must never hold data); it was formatted ext4 and mounted at
+<span class="mono">/mnt/appdata</span> through <span class="mono">/etc/fstab</span> by UUID with <span class="mono">nofail</span>. The container writes
+<span class="mono">notes.db</span> there. <b>Persistence test</b> (step 3.6): the container was removed and recreated and the VM was rebooted;
+<span class="mono">/health</span> still reported 3 notes.</p>
+<h3>5.2 Snapshot and data recovery</h3>
+<table>
+<tr><th style="width:6%">#</th><th>Action</th><th style="width:28%">Result</th></tr>
+<tr><td>1</td><td><span class="mono">sync</span>, then <span class="mono">az snapshot create --source disk-appdata --incremental true</span></td><td>snap-appdata-1 (Fig. C03)</td></tr>
+<tr><td>2</td><td>Simulated accident: stop app, <span class="mono">rm /mnt/appdata/notes.db</span>, start app</td><td>/health: <span class="bad">0 notes</span> (Fig. C04)</td></tr>
+<tr><td>3</td><td><span class="mono">az disk create --source snap-appdata-1</span> &rarr; disk-appdata-restored</td><td>new 4 GiB disk (Fig. C05)</td></tr>
+<tr><td>4</td><td><span class="mono">az vm disk attach --lun 1</span> (hot-attach, no reboot)</td><td>appears as LUN 1 (Fig. C01)</td></tr>
+<tr><td>5</td><td>mount LUN 1 read-only, copy notes.db back, restart container</td><td>/health: <span class="ok">3 notes</span> (Fig. C06)</td></tr>
+<tr><td>6</td><td>detach and delete the temporary disk (keep the snapshot as the backup)</td><td>no extra disk cost</td></tr>
+</table>
+<h3>5.3 Blob Storage and Shared Access Signature (SAS)</h3>
+<p>The storage account is hardened: HTTPS only, minimum TLS 1.2, <b>anonymous blob access disabled</b> and <b>shared-key (account key) access
+disabled</b>, so every request must be authorised by Microsoft Entra ID (RBAC) or by a SAS signed with an Entra user-delegation key. Files were
+uploaded with <span class="mono">--auth-mode login</span>. A <b>user-delegation SAS</b> was generated for one blob with read-only permission
+(<span class="mono">sp=r</span>), HTTPS only, valid for 2 hours. Four tests prove that the access is secure <i>and</i> temporary:</p>
+<table>
+<tr><th>Request</th><th>HTTP</th><th>Azure response</th></tr>
+<tr><td>GET hello.txt with the SAS</td><td class="ok">200</td><td>file content (Fig. D05)</td></tr>
+<tr><td>GET hello.txt without SAS</td><td class="bad">409</td><td>PublicAccessNotPermitted (Fig. D06)</td></tr>
+<tr><td>SAS edited from <span class="mono">sp=r</span> to <span class="mono">sp=rw</span></td><td class="bad">403</td><td>AuthenticationFailed: signature did not match</td></tr>
+<tr><td>SAS with 1-minute expiry, used after 95 s</td><td class="bad">403</td><td>AuthenticationFailed: signed expiry time ... must be after ...</td></tr>
+</table>
+
+<h2>6. Identity, access management and the Azure CLI</h2>
+<p>Azure RBAC = <i>security principal</i> + <i>role definition</i> + <i>scope</i>. Two assignments were created following the principle of least privilege:</p>
+<table>
+<tr><th>Principal</th><th>Role</th><th>Scope</th><th>Why this and nothing more</th></tr>
+<tr><td>vm-cloudnotes (system-assigned managed identity)</td><td>Storage Blob Data Reader</td><td>container <span class="mono">appfiles</span> only</td><td>The app only lists/reads files. Not Contributor, and not at account, RG or subscription scope.</td></tr>
+<tr><td>my user (admin)</td><td>Storage Blob Data Contributor</td><td>storage account only</td><td>Needed to upload files because account keys are disabled. "Owner" is a management-plane role and does not grant blob data access.</td></tr>
+</table>
+<p>The role definition (step 4.7) contains only <span class="mono">containers/read</span>, <span class="mono">generateUserDelegationKey</span> and the data
+action <span class="mono">blobs/read</span>. A test script on the VM (step 4.8) obtained a token from IMDS and tried three operations:
+<b>READ &rarr; 200, WRITE &rarr; 403, DELETE &rarr; 403</b> (<span class="mono">AuthorizationPermissionMismatch</span>). Even if the web app were compromised,
+an attacker could not modify or delete stored files. The app itself contains no secrets.</p>
+<p><b>Azure CLI.</b> 47 <span class="mono">az</span> commands were used across these command groups: <span class="mono">account, ad, disk, group, login, network, policy, provider, resource, rest, role, snapshot, storage, vm</span>
+&mdash; far beyond the required three operations on two services. Examples and purpose:</p>
+<table>
+<tr><th style="width:42%">Command</th><th>Purpose</th></tr>
+<tr><td class="mono">az vm create ... --assign-identity [system]</td><td>Compute: creates the VM, NIC and OS disk and enables a managed identity in one call.</td></tr>
+<tr><td class="mono">az network nsg rule create ...</td><td>Networking: adds the prioritised allow/deny rules.</td></tr>
+<tr><td class="mono">az network watcher test-ip-flow ...</td><td>Networking: proves which rule allows/denies a packet.</td></tr>
+<tr><td class="mono">az snapshot create / az disk create --source</td><td>Storage: point-in-time backup and restore of the data disk.</td></tr>
+<tr><td class="mono">az storage blob generate-sas --as-user</td><td>Storage: temporary, read-only, signed access to one blob.</td></tr>
+<tr><td class="mono">az role assignment create --scope .../containers/appfiles</td><td>IAM: least-privilege role for the VM identity.</td></tr>
+<tr><td class="mono">az rest --method put .../budgets/...</td><td>Cost: creates the budget through the REST API.</td></tr>
+</table>
+
+<h2>7. AWS vs Azure comparison (based on our AWS labs and this implementation)</h2>
+<p>The AWS side comes from our course work: <b>Lab 1</b> (EC2 web server), <b>Lab 2</b> (EBS volume and snapshot), <b>Lab 3</b> (Docker) and
+<b>Assignment 2</b> (Hyper-V and KVM). Topics these labs did not include are marked <i>docs</i> and come from AWS documentation.</p>
+<table style="page-break-inside:auto">
+<tr><th style="width:12%">Area</th><th style="width:29%">AWS (what we did)</th><th style="width:27%">Azure (this bonus)</th><th>Technical observation</th></tr>
+<tr><td><b>Compute &amp; virtualization</b></td>
+<td>Lab 1: t3.micro (2 vCPU, 1 GiB), Amazon Linux 2023, key pair, us-east-1a. User data installed Apache at first boot. Stopped the instance to change its type, then enabled stop protection. Lab 3: one Nginx container, port 8080 &rarr; 80, on localhost.</td>
+<td>Standard_B1s (1 vCPU, 1 GiB), Ubuntu 24.04, Ed25519 key. Docker installed by a script over SSH. Flask and Caddy run with Docker Compose and are public over HTTPS.</td>
+<td>Same memory, but t3.micro has twice the vCPUs. In Lab 1 the type was chosen from a list in the launch page; in Azure a usable size first had to be found per region with <span class="mono">az vm list-skus</span>. The AWS console showed hypervisor <i>nitro</i> for t3 and <i>xen</i> for t2; Azure runs on Hyper-V (Assignment 2).</td></tr>
+<tr><td><b>Networking &amp; security</b></td>
+<td>Lab 1: used a ready-made Lab VPC (10.0.0.0/16) and PublicSubnet1 (10.0.1.0/28). Created a security group with no inbound rule, then added HTTP 80 from 0.0.0.0/0 so the page could open. A Bastion Host was already in the VPC.</td>
+<td>Built the VNet, both subnets and the NSGs ourselves. Rules have priorities and can deny; SSH is limited to one /32.</td>
+<td>Both clouds block inbound traffic until a rule allows it. The security group had only allow rules attached to the instance; the NSG has allow and deny rules attached to the subnet. The AWS subnet belonged to one Availability Zone, while the Azure subnet covers the region.</td></tr>
+<tr><td><b>Storage services</b></td>
+<td>Lab 2: 1 GiB gp2 volume, ext3, mounted at /mnt/data-store. Took a snapshot, deleted file.txt, created a volume from the snapshot and found the file on it. S3 and presigned URLs: <i>docs</i>.</td>
+<td>4 GiB Standard SSD disk, ext4. Took a snapshot, deleted notes.db, created a disk from the snapshot and copied the file back. Blob container with SAS.</td>
+<td>The recovery steps are the same on both. The EBS volume had to be in the instance's Availability Zone; the Azure disk only needed the same region. In Lab 2 <span class="mono">/etc/fstab</span> used the device name /dev/sdb; in Azure the UUID was used, and the disk name did change later from /dev/sdc to /dev/sda without breaking the mount.</td></tr>
+<tr><td><b>Identity &amp; access</b></td>
+<td>The labs used a prepared lab account, so we did not create IAM users, roles or policies. IAM roles and instance profiles: <i>docs</i>.</td>
+<td>Entra ID + RBAC. The VM has a managed identity with Storage Blob Data Reader on one container.</td>
+<td>A managed identity does the job of an EC2 instance profile: the app holds no keys. With account keys disabled, the Owner role is not enough to read or write blobs; a separate data role is needed.</td></tr>
+<tr><td><b>Pricing &amp; resource mgmt</b></td>
+<td>Lab 1 console: t3.micro Linux 0.0104 USD/h, free-tier eligible, and a note that a public IPv4 address is charged outside the free tier. The lab environment showed us no bill.</td>
+<td>B1s about 0.0108 USD/h (Sweden Central price), public IP 0.005 USD/h. Real cost visible: 0.82 USD after two days.</td>
+<td>The hourly VM prices are almost equal. In the labs resources were tagged and stopped one by one; in Azure one resource group holds everything and is deleted with one command. The Azure budget and cost analysis showed the cost per resource.</td></tr>
+<tr><td><b>Ease of deployment &amp; admin</b></td>
+<td>All lab steps were done in the AWS console, and the volume was mounted from a browser terminal. Checked the system log and instance screenshot in Instance diagnostics.</td>
+<td>Almost everything done with the Azure CLI; the portal was used to check. Run Command works inside the VM without SSH.</td>
+<td>The console launch page shows every option in one place. The CLI needed more preparation (provider registration, a region policy, an outdated budget command), but every step can be repeated and documented.</td></tr>
+</table>
+
+<h2>8. Cost and resource management</h2>
+<p>Prices are public pay-as-you-go retail prices (Azure Retail Prices API). Denmark East VM prices are not yet published, so the
+Sweden Central price of B1s is used as an estimate.</p>
+<table>
+<tr><th>Resource</th><th>Unit price</th><th>Per month if left running</th></tr>
+<tr><td>VM Standard_B1s (Linux)</td><td>~0.0108 USD/h</td><td>~7.9 USD</td></tr>
+<tr><td>Standard static public IP</td><td>0.005 USD/h</td><td>3.65 USD</td></tr>
+<tr><td>OS disk Standard SSD E4 (30 GiB)</td><td>2.40 USD/month</td><td>2.40 USD</td></tr>
+<tr><td>Data disk Standard SSD E1 (4 GiB)</td><td>0.30 USD/month</td><td>0.30 USD</td></tr>
+<tr><td>Incremental snapshot</td><td>0.05 USD per used GB/month</td><td>&lt; 0.01 USD (a few MB used)</td></tr>
+<tr><td>Blob storage Hot LRS</td><td>~0.019 USD per GB/month</td><td>&lt; 0.01 USD</td></tr>
+<tr><td colspan="2"><b>Total</b></td><td><b>~14.3 USD/month (~0.48 USD/day)</b></td></tr>
+</table>
+<p><b>Cost controls applied:</b> cheapest suitable SKUs (B1s, Standard SSD, LRS, incremental snapshot), temporary restore disk deleted
+immediately, private subnet left empty instead of running a second VM, a 15 USD/month budget on the resource group (Fig. F01), and all
+resources tagged and grouped so that <span class="mono">az group delete -n rg-cse363-azure-bonus --yes</span> removes everything after the demo
+(<span class="mono">scripts/cleanup.ps1</span>). <b>Measured cost:</b> on 20 December, after about two days, Azure
+reported 0.82 USD: VM 0.46, public IP/network 0.20, storage 0.17 (Fig. F02), leaving 99 of 100 USD (Fig. F03). The free-services card mentions 750 h of B1s for
+Windows; this Linux VM was billed.</p>
+
+<h2>9. Problems encountered and solutions</h2>
+<table><tr><th style="width:24%">Problem</th><th style="width:36%">Symptom</th><th>Solution</th></tr>
+<tr><td>App did not open on a phone</td><td class='mono' style='font-size:7.8pt'>Mobile Chrome: This site can&#x27;t be reached - ERR_CONNECTION_TIMED_OUT (it tried https:// first; port 443 was closed)</td><td>Opened TCP 443 in nsg-public (step 1.19) and added a Caddy reverse-proxy container that gets a Let&#x27;s Encrypt certificate automatically and redirects HTTP to HTTPS (steps 2.10-2.13).</td></tr><tr><td>Storage account creation returned SubscriptionNotFound</td><td class='mono' style='font-size:7.8pt'>az storage account create ... -&gt; ERROR: (SubscriptionNotFound) Subscription 6bb65a64-... was not found.</td><td>The Microsoft.Storage resource provider had never been registered on the new student subscription. Fixed with az provider register --namespace Microsoft.Storage --wait (step 3.7), then the same command succeeded.</td></tr><tr><td>Auto-shutdown not supported in Denmark East</td><td class='mono' style='font-size:7.8pt'>az vm auto-shutdown ... -&gt; LocationNotAvailableForResourceType: &#x27;denmarkeast&#x27; is not available for &#x27;Microsoft.DevTestLab/schedules&#x27;</td><td>Kept the VM running for the demo and used a Cost Management budget + one-command cleanup (az group delete) for cost control.</td></tr><tr><td>az consumption budget create rejected</td><td class='mono' style='font-size:7.8pt'>ERROR: (400) Invalid budget configuration, please use filter interface with 2019-05-01-preview version</td><td>The CLI command uses an outdated API version. The budget was created through the Cost Management REST API with az rest (step 5.1).</td></tr><tr><td>Only one allowed region offers cheap VM sizes</td><td class='mono' style='font-size:7.8pt'>Policy &#x27;Allowed resource deployment regions&#x27; = polandcentral, spaincentral, austriaeast, denmarkeast, italynorth; az vm list-skus returned unrestricted B-series sizes only for denmarkeast</td><td>Chose Denmark East for every resource (VM, disks, storage, network) so that nothing crosses regions.</td></tr><tr><td>First az vm create could not read the SSH public key</td><td class='mono' style='font-size:7.8pt'>ERROR: An RSA key file or key value must be supplied to SSH Key Value</td><td>The Windows user folder name contains a &#x27;$&#x27; character, which PowerShell expanded inside the key path, so az received a wrong path. Copying the public key to scripts/cloudnotes_azure.pub and passing that path fixed it (the Ed25519 key itself was accepted).</td></tr>
+</table>
+
+<h2>10. Conclusion</h2>
+<p>The AWS concepts have direct Azure counterparts: EC2 &rarr; Virtual Machines, VPC &rarr; VNet, Security Groups/NACLs &rarr; NSGs,
+EBS &rarr; Managed Disks, S3 &rarr; Blob Storage, presigned URLs &rarr; SAS, IAM roles &rarr; managed identities + RBAC. The differences are in the details:
+how "public" is defined in a network, the explicit deny rules, the account/container storage model, the management/data-plane split in RBAC,
+and subscription-level restrictions (policies, SKU availability, resource providers). The application is running, its data survived a reboot and was recovered from a snapshot, and one command removes everything.</p>
+
+<h2 class="pb">Appendix A &mdash; Screenshots</h2>
+<p class="small">Original full-resolution PNG files are in <span class="mono">D:\Azure\screenshots</span> (file names in brackets). Cloud Shell
+screenshots are in <span class="mono">screenshots\cloudshell</span>; here only the empty area below the output is cropped.</p>
+<h3>A. Networking & Security</h3><figure><img src="img/A01_portal_resource_group_overview.jpg" style="width:86%"><figcaption><b></b>Resource group rg-cse363-azure-bonus with all project resources (Denmark East). <span class="fn">[A01_portal_resource_group_overview.png]</span></figcaption></figure><figure><img src="img/A02_portal_vnet_overview.jpg" style="width:86%"><figcaption><b></b>VNet vnet-cloudnotes: address space 10.10.0.0/16 with two subnets. <span class="fn">[A02_portal_vnet_overview.png]</span></figcaption></figure><figure><img src="img/A03_portal_vnet_subnets_public_private.jpg" style="width:86%"><figcaption><b></b>Subnets: snet-public 10.10.1.0/24 (nsg-public) and snet-private 10.10.2.0/24 (nsg-private). <span class="fn">[A03_portal_vnet_subnets_public_private.png]</span></figcaption></figure><figure><img src="img/A04_portal_nsg_public_inbound_rules.jpg" style="width:86%"><figcaption><b></b>nsg-public inbound rules: HTTP 80 and HTTPS 443 from the Internet, SSH 22 only from the admin /32, deny everything else. <span class="fn">[A04_portal_nsg_public_inbound_rules.png]</span></figcaption></figure><figure><img src="img/A05_portal_nsg_private_inbound_rules.jpg" style="width:86%"><figcaption><b></b>nsg-private inbound rules: only the web tier (10.10.1.0/24) on 5432/6379; Internet denied. <span class="fn">[A05_portal_nsg_private_inbound_rules.png]</span></figcaption></figure><figure><img src="img/A06_portal_nic_effective_security_rules.jpg" style="width:86%"><figcaption><b></b>Effective security rules actually applied to the VM network interface. <span class="fn">[A06_portal_nic_effective_security_rules.png]</span></figcaption></figure><h3>B. Compute & Application Deployment</h3><figure><img src="img/B00_real_chrome_window_with_address_bar.jpg" style="width:86%"><figcaption><b></b>Before the fix: plain HTTP only - Chrome warns that the site does not support a secure connection (phones timed out on https://). <span class="fn">[B00_real_chrome_window_with_address_bar.png]</span></figcaption></figure><figure><img src="img/B01_app_home_https_in_chrome.jpg" style="width:86%"><figcaption><b></b>CloudNotes opened in Chrome over HTTPS through the public DNS name (20 Dec 2026). <span class="fn">[B01_app_home_https_in_chrome.png]</span></figcaption></figure><figure><img src="img/B02_app_health_endpoint.jpg" style="width:86%"><figcaption><b></b>/health endpoint: JSON with the note count, DB path on the managed disk and VM metadata from IMDS. <span class="fn">[B02_app_health_endpoint.png]</span></figcaption></figure><figure><img src="img/B03_portal_vm_overview.jpg" style="width:86%"><figcaption><b></b>VM overview: Ubuntu 24.04, Standard_B1s (1 vCPU, 1 GiB), Denmark East, public IP + DNS name. <span class="fn">[B03_portal_vm_overview.png]</span></figcaption></figure><figure><img src="img/B04_portal_vm_network_settings.jpg" style="width:86%"><figcaption><b></b>VM network settings: NIC in snet-public; nsg-public is applied at subnet level. <span class="fn">[B04_portal_vm_network_settings.png]</span></figcaption></figure><figure><img src="img/B05_portal_public_ip_dns.jpg" style="width:86%"><figcaption><b></b>Public IP pip-cloudnotes: Standard SKU, static 9.205.26.179, DNS label cloudnotes-zes25. <span class="fn">[B05_portal_public_ip_dns.png]</span></figcaption></figure><figure><img src="img/B07_app_on_phone_mobile_layout.jpg" style="width:86%"><figcaption><b></b>The app in a browser emulating a phone screen (Pixel 7): responsive one-column layout over HTTPS. <span class="fn">[B07_app_on_phone_mobile_layout.png]</span></figcaption></figure><h3>C. Storage: Managed Disk, Persistence, Snapshot & Recovery</h3><figure><img src="img/C01_portal_vm_disks_data_disk_attached.jpg" style="width:86%"><figcaption><b></b>VM disks: OS disk, data disk disk-appdata (LUN 0) and, during recovery, disk-appdata-restored (LUN 1). <span class="fn">[C01_portal_vm_disks_data_disk_attached.png]</span></figcaption></figure><figure><img src="img/C02_app_notes_before_snapshot.jpg" style="width:86%"><figcaption><b></b>Before the snapshot: three notes stored in SQLite on the managed data disk. <span class="fn">[C02_app_notes_before_snapshot.png]</span></figcaption></figure><figure><img src="img/C03_portal_snapshot_overview.jpg" style="width:86%"><figcaption><b></b>Incremental snapshot snap-appdata-1 of disk-appdata. <span class="fn">[C03_portal_snapshot_overview.png]</span></figcaption></figure><figure><img src="img/C04_app_after_data_loss.jpg" style="width:86%"><figcaption><b></b>Simulated data loss: notes.db deleted from the disk, the application shows 0 notes. <span class="fn">[C04_app_after_data_loss.png]</span></figcaption></figure><figure><img src="img/C05_portal_restored_disk_from_snapshot.jpg" style="width:86%"><figcaption><b></b>New managed disk disk-appdata-restored created from the snapshot. <span class="fn">[C05_portal_restored_disk_from_snapshot.png]</span></figcaption></figure><figure><img src="img/C06_app_after_recovery.jpg" style="width:86%"><figcaption><b></b>After recovery from the snapshot: the three notes are back. <span class="fn">[C06_app_after_recovery.png]</span></figcaption></figure><h3>D. Storage: Blob & SAS</h3><figure><img src="img/D01_portal_storage_account_overview.jpg" style="width:86%"><figcaption><b></b>Storage account: StorageV2, Standard LRS; storage account key access Disabled, minimum TLS 1.2, anonymous access Disabled. <span class="fn">[D01_portal_storage_account_overview.png]</span></figcaption></figure><figure><img src="img/D02_portal_storage_containers.jpg" style="width:86%"><figcaption><b></b>Containers: appfiles with anonymous access level Private. <span class="fn">[D02_portal_storage_containers.png]</span></figcaption></figure><figure><img src="img/D02b_portal_container_blobs.jpg" style="width:86%"><figcaption><b></b>Blobs in appfiles (authentication method: Microsoft Entra user account, not access keys). <span class="fn">[D02b_portal_container_blobs.png]</span></figcaption></figure><figure><img src="img/D03_app_files_managed_identity.jpg" style="width:86%"><figcaption><b></b>/files page: the app lists the container using only the VM&#x27;s managed identity (RBAC). <span class="fn">[D03_app_files_managed_identity.png]</span></figcaption></figure><figure><img src="img/D05_browser_blob_with_SAS_200.jpg" style="width:86%"><figcaption><b></b>hello.txt opened in a browser WITH the user-delegation SAS token (read-only). <span class="fn">[D05_browser_blob_with_SAS_200.png]</span></figcaption></figure><figure><img src="img/D06_browser_blob_without_SAS_denied.jpg" style="width:86%"><figcaption><b></b>The same URL WITHOUT the SAS token: PublicAccessNotPermitted. <span class="fn">[D06_browser_blob_without_SAS_denied.png]</span></figcaption></figure><h3>E. Identity & Access Management (RBAC)</h3><figure><img src="img/E01_portal_storage_IAM_role_assignments.jpg" style="width:86%"><figcaption><b></b>Storage account IAM: my user has Storage Blob Data Contributor on this resource only (Owner is inherited from the subscription). <span class="fn">[E01_portal_storage_IAM_role_assignments.png]</span></figcaption></figure><figure><img src="img/E02_portal_container_IAM_role_assignments.jpg" style="width:86%"><figcaption><b></b>Container IAM: the vm-cloudnotes managed identity has Storage Blob Data Reader at container scope. <span class="fn">[E02_portal_container_IAM_role_assignments.png]</span></figcaption></figure><figure><img src="img/E03_portal_vm_managed_identity.jpg" style="width:86%"><figcaption><b></b>VM system-assigned managed identity is On (object id used for the role assignment). <span class="fn">[E03_portal_vm_managed_identity.png]</span></figcaption></figure><h3>F. Cost & Resource Management</h3><figure><img src="img/F01_portal_budget.jpg" style="width:86%"><figcaption><b></b>Budget budget-cse363-bonus: 15 USD per month on the resource group. <span class="fn">[F01_portal_budget.png]</span></figcaption></figure><figure><img src="img/F02_portal_cost_analysis.jpg" style="width:86%"><figcaption><b></b>Cost analysis of the resource group on 20 Dec 2026: 0.82 USD so far (VM 0.46, virtual network 0.20, storage 0.17). <span class="fn">[F02_portal_cost_analysis.png]</span></figcaption></figure><figure><img src="img/F03_portal_education_credit.jpg" style="width:86%"><figcaption><b></b>Education overview: 99 USD of 100 USD credit available, December costs 0.82 USD (20 Dec 2026). <span class="fn">[F03_portal_education_credit.png]</span></figcaption></figure><h3>G. Live tests in Azure Cloud Shell (20 December 2026)</h3><figure><img src="img/cs_01_who_am_i_and_which_subscription.jpg" style="width:100%"><figcaption><b>Test 1:</b> Who am I and which subscription? <span class="fn">[cloudshell/01_who_am_i_and_which_subscription.png]</span></figcaption></figure><figure><img src="img/cs_02_list_every_resource_of_the_project.jpg" style="width:100%"><figcaption><b>Test 2:</b> List every resource of the project <span class="fn">[cloudshell/02_list_every_resource_of_the_project.png]</span></figcaption></figure><figure><img src="img/cs_03_vm_status_size_ip_and_dns_name.jpg" style="width:100%"><figcaption><b>Test 3:</b> VM status, size, IP and DNS name <span class="fn">[cloudshell/03_vm_status_size_ip_and_dns_name.png]</span></figcaption></figure><figure><img src="img/cs_04_app_health_over_https.jpg" style="width:100%"><figcaption><b>Test 4:</b> App health over HTTPS <span class="fn">[cloudshell/04_app_health_over_https.png]</span></figcaption></figure><figure><img src="img/cs_05_http_is_redirected_to_https.jpg" style="width:100%"><figcaption><b>Test 5:</b> HTTP is redirected to HTTPS <span class="fn">[cloudshell/05_http_is_redirected_to_https.png]</span></figcaption></figure><figure><img src="img/cs_06_show_the_tls_certificate.jpg" style="width:100%"><figcaption><b>Test 6:</b> Show the TLS certificate <span class="fn">[cloudshell/06_show_the_tls_certificate.png]</span></figcaption></figure><figure><img src="img/cs_07_look_inside_the_vm_without_ssh_run_command.jpg" style="width:100%"><figcaption><b>Test 7:</b> Look inside the VM without SSH (Run Command) <span class="fn">[cloudshell/07_look_inside_the_vm_without_ssh_run_command.png]</span></figcaption></figure><figure><img src="img/cs_09_subnets_of_the_vnet.jpg" style="width:100%"><figcaption><b>Test 9:</b> Subnets of the VNet <span class="fn">[cloudshell/09_subnets_of_the_vnet.png]</span></figcaption></figure><figure><img src="img/cs_10_inbound_rules_of_nsg_public.jpg" style="width:100%"><figcaption><b>Test 10:</b> Inbound rules of nsg-public <span class="fn">[cloudshell/10_inbound_rules_of_nsg_public.png]</span></figcaption></figure><figure><img src="img/cs_11_inbound_rules_of_nsg_private.jpg" style="width:100%"><figcaption><b>Test 11:</b> Inbound rules of nsg-private <span class="fn">[cloudshell/11_inbound_rules_of_nsg_private.png]</span></figcaption></figure><figure><img src="img/cs_12_ip_flow_verify_firewall_unit_test.jpg" style="width:100%"><figcaption><b>Test 12:</b> IP flow verify (firewall unit test) <span class="fn">[cloudshell/12_ip_flow_verify_firewall_unit_test.png]</span></figcaption></figure><figure><img src="img/cs_13_live_port_test_from_cloud_shell.jpg" style="width:100%"><figcaption><b>Test 13:</b> Live port test from Cloud Shell <span class="fn">[cloudshell/13_live_port_test_from_cloud_shell.png]</span></figcaption></figure><figure><img src="img/cs_14_managed_disks_and_the_snapshot.jpg" style="width:100%"><figcaption><b>Test 14:</b> Managed disks and the snapshot <span class="fn">[cloudshell/14_managed_disks_and_the_snapshot.png]</span></figcaption></figure><figure><img src="img/cs_15_storage_account_security_settings.jpg" style="width:100%"><figcaption><b>Test 15:</b> Storage account security settings <span class="fn">[cloudshell/15_storage_account_security_settings.png]</span></figcaption></figure><figure><img src="img/cs_16_list_the_blobs_entra_id_login_no_keys.jpg" style="width:100%"><figcaption><b>Test 16:</b> List the blobs (Entra ID login, no keys) <span class="fn">[cloudshell/16_list_the_blobs_entra_id_login_no_keys.png]</span></figcaption></figure><figure><img src="img/cs_17_download_without_a_sas_token.jpg" style="width:100%"><figcaption><b>Test 17:</b> Download WITHOUT a SAS token <span class="fn">[cloudshell/17_download_without_a_sas_token.png]</span></figcaption></figure><figure><img src="img/cs_18_create_a_read_only_sas_and_use_it_valid_and_tamp.jpg" style="width:100%"><figcaption><b>Test 18:</b> Create a read-only SAS and use it (valid and tampered) <span class="fn">[cloudshell/18_create_a_read_only_sas_and_use_it_valid_and_tamp.png]</span></figcaption></figure><figure><img src="img/cs_19_vm_managed_identity.jpg" style="width:100%"><figcaption><b>Test 19:</b> VM managed identity <span class="fn">[cloudshell/19_vm_managed_identity.png]</span></figcaption></figure><figure><img src="img/cs_20_role_assignments_on_the_container.jpg" style="width:100%"><figcaption><b>Test 20:</b> Role assignments on the container <span class="fn">[cloudshell/20_role_assignments_on_the_container.png]</span></figcaption></figure><figure><img src="img/cs_21_what_the_reader_role_is_allowed_to_do.jpg" style="width:100%"><figcaption><b>Test 21:</b> What the Reader role is allowed to do <span class="fn">[cloudshell/21_what_the_reader_role_is_allowed_to_do.png]</span></figcaption></figure><figure><img src="img/cs_22_least_privilege_test_from_inside_the_vm.jpg" style="width:100%"><figcaption><b>Test 22:</b> Least-privilege test from inside the VM <span class="fn">[cloudshell/22_least_privilege_test_from_inside_the_vm.png]</span></figcaption></figure><figure><img src="img/cs_23_budget_of_the_resource_group.jpg" style="width:100%"><figcaption><b>Test 23:</b> Budget of the resource group <span class="fn">[cloudshell/23_budget_of_the_resource_group.png]</span></figcaption></figure><figure><img src="img/cs_24_when_was_everything_created_activity_log.jpg" style="width:100%"><figcaption><b>Test 24:</b> When was everything created (Activity log) <span class="fn">[cloudshell/24_when_was_everything_created_activity_log.png]</span></figcaption></figure><h2>Appendix B &mdash; Deliverables</h2><table>
+<tr><th>Path (D:\Azure)</th><th>Content</th></tr>
+<tr><td class="mono">Azure_Bonus_Technical_Report.pdf</td><td>this report</td></tr>
+<tr><td class="mono">Azure_Bonus_Presentation.pdf</td><td>slides for the demo / discussion</td></tr>
+<tr><td class="mono">Azure_Bonus_CLI_Commands.pdf</td><td>every command in execution order, what it does and its output</td></tr>
+<tr><td class="mono">diagram/architecture.svg, .png</td><td>architecture diagram</td></tr>
+<tr><td class="mono">app/</td><td>source code: app.py, templates/, Dockerfile, docker-compose.yml, requirements.txt</td></tr>
+<tr><td class="mono">scripts/</td><td>all-commands.ps1 (full deployment), vm-setup.sh, mi-test.sh, budget.json, cleanup.ps1, SSH public key</td></tr>
+<tr><td class="mono">Azure_Bonus_CloudShell_Tests.pdf</td><td>tests to repeat in Azure Cloud Shell, with screenshots</td></tr>
+<tr><td class="mono">screenshots/, screenshots/cloudshell/</td><td>portal and browser screenshots; Azure Cloud Shell screenshots</td></tr>
+<tr><td class="mono">logs/commands.jsonl</td><td>log of the executed commands with timestamp and output (preparation steps: prep_commands.json)</td></tr>
+</table></body></html>

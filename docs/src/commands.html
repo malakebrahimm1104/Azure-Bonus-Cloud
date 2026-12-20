@@ -1,0 +1,800 @@
+<html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; font-size: 10.2pt; color: #1b1b1b; line-height: 1.42; margin: 0; }
+h1 { font-size: 19pt; color: #0b4f8a; margin: 0 0 6pt; }
+h2 { font-size: 14pt; color: #0b4f8a; border-bottom: 2px solid #0078d4; padding-bottom: 3pt; margin: 14pt 0 6pt; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #004578; margin: 10pt 0 4pt; page-break-after: avoid; }
+p { margin: 4pt 0 6pt; text-align: justify; }
+ul { margin: 3pt 0 6pt 0; padding-left: 16pt; } li { margin: 1.5pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 5pt 0 8pt; font-size: 9pt; page-break-inside: avoid; }
+th { background: #0078d4; color: #fff; text-align: left; padding: 4pt 5pt; font-weight: 600; }
+td { border-bottom: 1px solid #d6dbe0; padding: 3.5pt 5pt; vertical-align: top; }
+tr { page-break-inside: avoid; }
+tr:nth-child(even) td { background: #f5f8fb; }
+code, .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 8.6pt; background: #f0f2f5; padding: 0 2pt; border-radius: 2pt; }
+pre { font-family: Consolas, monospace; font-size: 8pt; background: #0f1419; color: #e6e6e6; padding: 6pt 8pt; border-radius: 4pt; white-space: pre-wrap; word-break: break-all; margin: 3pt 0 6pt; }
+figure { margin: 6pt 0 10pt; page-break-inside: avoid; text-align: center; }
+figure img { border: 1px solid #c8c6c4; }
+figcaption { font-size: 8.6pt; color: #3b3a39; margin-top: 3pt; text-align: center; }
+.fn { color: #8a8886; font-family: Consolas, monospace; font-size: 7.5pt; }
+.box { border-left: 4px solid #0078d4; background: #eef6fc; padding: 5pt 9pt; margin: 6pt 0; page-break-inside: avoid; }
+.ok { color: #107c10; font-weight: 600; } .bad { color: #a4262c; font-weight: 600; } .warn { color: #986f0b; font-weight: 600; }
+.pb { page-break-before: always; }
+.small { font-size: 8.6pt; color: #605e5c; }
+
+.cmd { border: 1px solid #d6dbe0; border-radius: 6px; padding: 6pt 9pt 4pt; margin: 0 0 8pt; page-break-inside: avoid; }
+.hd { display: flex; align-items: baseline; gap: 7pt; margin-bottom: 2pt; }
+.num { background: #0078d4; color: #fff; font-weight: 700; border-radius: 4px; padding: 1pt 6pt; font-size: 10pt; }
+.tag { color: #605e5c; font-size: 8.5pt; } .t { font-weight: 600; font-size: 11pt; color: #004578; }
+pre.in { background: #1e1e1e; color: #f9f1a5; } .lbl { font-size: 8pt; color: #605e5c; margin-top: 2pt; }
+pre { max-height: none; }
+</style></head><body>
+<h1>Azure Bonus &mdash; All commands in execution order</h1>
+<p class="small">CSE363 &mdash; Cloud Computing &middot; Fall 2026/2027 &middot; Mohamed Hany (23100836) &amp; Malak Ibrahim (23101487) &middot; Azure for Students subscription &middot; region Denmark East &middot; 18 December 2026</p>
+<p>These commands were run from Windows PowerShell on the laptop (Azure CLI, OpenSSH, curl), in this order.
+For each one: what it does and why, the command and its logged output. Steps 0.1-0.7 and 2.8b were not logged automatically: they were written up
+afterwards, so their times are approximate and their output is shortened. Where a first attempt failed only the final run is listed. SSH options and the key path are
+shortened, long outputs are cut, and secrets such as SAS signatures are replaced by <span class="mono">&lt;redacted&gt;</span>). The same commands are in <span class="mono">scripts/all-commands.ps1</span>.</p>
+<div class="box"><b>Conventions:</b> <span class="mono">-g</span> resource group, <span class="mono">-n</span> name, <span class="mono">-o table|json|tsv</span> output format,
+<span class="mono">--query</span> JMESPath filter to show only useful fields, <span class="mono">--auth-mode login</span> use my Entra ID token instead of storage keys.
+Variables used: RG=rg-cse363-azure-bonus, LOC=denmarkeast, VM=vm-cloudnotes, SA=stcloudnoteszes25, CONT=appfiles.</div>
+<h2>Index</h2>
+<table><tr><th>#</th><th>Step</th><th>Area</th><th>Command purpose</th><th>Status</th></tr><tr><td>01</td><td>0.1</td><td>Preparation</td><td>Install the Azure CLI on Windows</td><td class='ok'>OK</td></tr><tr><td>02</td><td>0.7</td><td>Preparation</td><td>Build and test the Docker image locally first</td><td class='ok'>OK</td></tr><tr><td>03</td><td>0.2</td><td>Preparation</td><td>Sign in to Azure with the university account</td><td class='ok'>OK</td></tr><tr><td>04</td><td>0.3</td><td>Preparation</td><td>Check the active subscription and my role</td><td class='ok'>OK</td></tr><tr><td>05</td><td>0.4</td><td>Preparation</td><td>Discover the allowed regions (Azure Policy)</td><td class='ok'>OK</td></tr><tr><td>06</td><td>0.5</td><td>Preparation</td><td>Find a region where cheap B-series VMs are offered</td><td class='ok'>OK</td></tr><tr><td>07</td><td>0.6</td><td>Preparation</td><td>Create an SSH key pair for the VM</td><td class='ok'>OK</td></tr><tr><td>08</td><td>1.1</td><td>Setup</td><td>Select the subscription</td><td class='ok'>OK</td></tr><tr><td>09</td><td>1.2</td><td>Setup</td><td>Create the resource group</td><td class='ok'>OK</td></tr><tr><td>10</td><td>1.3</td><td>Networking</td><td>Create the VNet with the public subnet</td><td class='ok'>OK</td></tr><tr><td>11</td><td>1.4</td><td>Networking</td><td>Create the NSG for the public subnet</td><td class='ok'>OK</td></tr><tr><td>12</td><td>1.5</td><td>Networking</td><td>Allow HTTP (80) from the Internet</td><td class='ok'>OK</td></tr><tr><td>13</td><td>1.6</td><td>Networking</td><td>Allow SSH (22) only from the admin IP</td><td class='ok'>OK</td></tr><tr><td>14</td><td>1.7</td><td>Networking</td><td>Explicitly deny all other inbound traffic from the Internet</td><td class='ok'>OK</td></tr><tr><td>15</td><td>1.8</td><td>Networking</td><td>Attach the NSG to the public subnet</td><td class='ok'>OK</td></tr><tr><td>16</td><td>1.9</td><td>Networking</td><td>Create the NSG for the private subnet</td><td class='ok'>OK</td></tr><tr><td>17</td><td>1.10</td><td>Networking</td><td>Allow only the public subnet to reach the private subnet</td><td class='ok'>OK</td></tr><tr><td>18</td><td>1.11</td><td>Networking</td><td>Deny all Internet traffic to the private subnet</td><td class='ok'>OK</td></tr><tr><td>19</td><td>1.12</td><td>Networking</td><td>Create the private subnet</td><td class='ok'>OK</td></tr><tr><td>20</td><td>1.13</td><td>Networking</td><td>Verify the VNet and both subnets</td><td class='ok'>OK</td></tr><tr><td>21</td><td>2.1</td><td>Compute</td><td>Create a static Standard public IP with a DNS name</td><td class='ok'>OK</td></tr><tr><td>22</td><td>2.2</td><td>Compute</td><td>Create the Ubuntu Linux VM</td><td class='ok'>OK</td></tr><tr><td>23</td><td>2.3</td><td>Compute</td><td>Try to enable daily auto-shutdown (cost control)</td><td class='bad'>not available</td></tr><tr><td>24</td><td>3.1</td><td>Storage</td><td>Create a managed data disk</td><td class='ok'>OK</td></tr><tr><td>25</td><td>3.2</td><td>Storage</td><td>Attach the data disk to the VM</td><td class='ok'>OK</td></tr><tr><td>26</td><td>3.3</td><td>Storage</td><td>Verify the disks of the VM</td><td class='ok'>OK</td></tr><tr><td>27</td><td>2.4</td><td>Compute</td><td>Test SSH access with the private key</td><td class='ok'>OK</td></tr><tr><td>28</td><td>2.5</td><td>Compute</td><td>Copy the setup script and the application to the VM</td><td class='ok'>OK</td></tr><tr><td>29</td><td>3.4</td><td>Storage</td><td>Format and mount the data disk, install Docker</td><td class='ok'>OK</td></tr><tr><td>30</td><td>4.1</td><td>Identity</td><td>Get my own user object id</td><td class='ok'>OK</td></tr><tr><td>31</td><td>3.7</td><td>Storage</td><td>Register the Microsoft.Storage resource provider</td><td class='ok'>OK</td></tr><tr><td>32</td><td>3.7b</td><td>Storage</td><td>Check the provider registration state</td><td class='ok'>OK</td></tr><tr><td>33</td><td>3.8</td><td>Storage</td><td>Create the Storage Account</td><td class='ok'>OK</td></tr><tr><td>34</td><td>4.2</td><td>Identity</td><td>Assign myself Storage Blob Data Contributor on the storage account only</td><td class='ok'>OK</td></tr><tr><td>35</td><td>3.9</td><td>Storage</td><td>Create the private blob container</td><td class='ok'>OK</td></tr><tr><td>36</td><td>4.3</td><td>Identity</td><td>Read the VM&#x27;s system-assigned managed identity</td><td class='ok'>OK</td></tr><tr><td>37</td><td>4.4</td><td>Identity</td><td>Grant the VM read-only access to ONE container</td><td class='ok'>OK</td></tr><tr><td>38</td><td>3.10</td><td>Storage</td><td>Upload files to the blob container</td><td class='ok'>OK</td></tr><tr><td>39</td><td>3.11</td><td>Storage</td><td>List the blobs in the container</td><td class='ok'>OK</td></tr><tr><td>40</td><td>2.6</td><td>Compute</td><td>Build and start the container with Docker Compose</td><td class='ok'>OK</td></tr><tr><td>41</td><td>2.7</td><td>Compute</td><td>Check the running container</td><td class='ok'>OK</td></tr><tr><td>42</td><td>2.8</td><td>Compute</td><td>Test the application from the Internet</td><td class='ok'>OK</td></tr><tr><td>43</td><td>2.8b</td><td>Compute</td><td>Add sample notes through the web application (3 requests, one shown)</td><td class='ok'>OK</td></tr><tr><td>44</td><td>2.9</td><td>Compute</td><td>Call the /health endpoint</td><td class='ok'>OK</td></tr><tr><td>45</td><td>4.5</td><td>Identity</td><td>Test managed identity access from the app (/files)</td><td class='ok'>OK</td></tr><tr><td>46</td><td>1.14</td><td>Networking</td><td>Show the effective security rules on the VM&#x27;s NIC</td><td class='ok'>OK</td></tr><tr><td>47</td><td>1.15</td><td>Networking</td><td>IP flow verify: SSH from a random Internet address</td><td class='ok'>OK</td></tr><tr><td>48</td><td>1.16</td><td>Networking</td><td>IP flow verify: SSH from the admin IP</td><td class='ok'>OK</td></tr><tr><td>49</td><td>1.17</td><td>Networking</td><td>IP flow verify: HTTP from the Internet</td><td class='ok'>OK</td></tr><tr><td>50</td><td>1.18</td><td>Networking</td><td>Try the container port 5000 directly from the Internet</td><td class='warn'>expected deny</td></tr><tr><td>51</td><td>3.5</td><td>Storage</td><td>Show the application data on the managed disk</td><td class='ok'>OK</td></tr><tr><td>52</td><td>3.6</td><td>Storage</td><td>Persistence test: restart container and reboot the VM</td><td class='ok'>OK</td></tr><tr><td>53</td><td>3.12</td><td>Storage</td><td>Flush writes before the snapshot</td><td class='ok'>OK</td></tr><tr><td>54</td><td>3.13</td><td>Storage</td><td>Create an incremental snapshot of the data disk</td><td class='ok'>OK</td></tr><tr><td>55</td><td>3.14</td><td>Storage</td><td>Simulate data loss</td><td class='ok'>OK</td></tr><tr><td>56</td><td>3.15</td><td>Storage</td><td>Create a new managed disk from the snapshot</td><td class='ok'>OK</td></tr><tr><td>57</td><td>3.16</td><td>Storage</td><td>Attach the restored disk to the VM</td><td class='ok'>OK</td></tr><tr><td>58</td><td>3.17</td><td>Storage</td><td>Mount the restored disk and recover the data</td><td class='ok'>OK</td></tr><tr><td>59</td><td>3.18</td><td>Storage</td><td>Generate a user-delegation SAS for one blob</td><td class='ok'>OK</td></tr><tr><td>60</td><td>3.19</td><td>Storage</td><td>Download the blob WITH the SAS token</td><td class='ok'>OK</td></tr><tr><td>61</td><td>3.20</td><td>Storage</td><td>Try the same blob WITHOUT a SAS token</td><td class='warn'>expected deny</td></tr><tr><td>62</td><td>3.21</td><td>Storage</td><td>Tamper with the SAS (change permission r -&gt; rw)</td><td class='warn'>expected deny</td></tr><tr><td>63</td><td>3.22</td><td>Storage</td><td>Use a SAS after it has expired</td><td class='warn'>expected deny</td></tr><tr><td>64</td><td>3.23</td><td>Storage</td><td>Detach the temporary restored disk</td><td class='ok'>OK</td></tr><tr><td>65</td><td>3.24</td><td>Storage</td><td>Delete the temporary restored disk</td><td class='ok'>OK</td></tr><tr><td>66</td><td>4.6</td><td>Identity</td><td>List the role assignments created for this project</td><td class='ok'>OK</td></tr><tr><td>67</td><td>4.7</td><td>Identity</td><td>Inspect what the Storage Blob Data Reader role allows</td><td class='ok'>OK</td></tr><tr><td>68</td><td>4.8</td><td>Identity</td><td>Least-privilege test: what can the VM identity do?</td><td class='ok'>OK</td></tr><tr><td>69</td><td>5.2</td><td>Cost</td><td>List everything in the resource group (inventory for cleanup)</td><td class='ok'>OK</td></tr><tr><td>70</td><td>5.1</td><td>Cost</td><td>Create a monthly 15 USD budget for the resource group</td><td class='ok'>OK</td></tr><tr><td>71</td><td>1.19</td><td>Networking</td><td>Allow HTTPS (443) from the Internet</td><td class='ok'>OK</td></tr><tr><td>72</td><td>2.10</td><td>Compute</td><td>Copy the Caddy configuration to the VM</td><td class='ok'>OK</td></tr><tr><td>73</td><td>2.11</td><td>Compute</td><td>Start Caddy (HTTPS reverse proxy) with Docker Compose</td><td class='ok'>OK</td></tr><tr><td>74</td><td>2.12</td><td>Compute</td><td>Test HTTPS and the HTTP-&gt;HTTPS redirect</td><td class='ok'>OK</td></tr><tr><td>75</td><td>2.13</td><td>Compute</td><td>Show the TLS certificate</td><td class='ok'>OK</td></tr><tr><td>76</td><td>2.14</td><td>Compute</td><td>Upload the mobile-friendly template</td><td class='ok'>OK</td></tr><tr><td>77</td><td>2.15</td><td>Compute</td><td>Rebuild and restart only the web container</td><td class='ok'>OK</td></tr></table>
+<h2 class="pb">Commands</h2>
+<div class="cmd">
+<div class="hd"><span class="num">01</span><span class="tag">Preparation &middot; step 0.1</span><span class="t">Install the Azure CLI on Windows</span></div>
+<p><b>What it does:</b> Azure CLI (az) was not installed on the laptop, so it was installed with the Windows package manager.</p>
+<pre class="in">winget install -e --id Microsoft.AzureCLI --accept-source-agreements --accept-package-agreements --silent --disable-interactivity</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>Successfully verified installer hash
+Starting package install...
+Successfully installed</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:20 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">02</span><span class="tag">Preparation &middot; step 0.7</span><span class="t">Build and test the Docker image locally first</span></div>
+<p><b>What it does:</b> Smoke test of the application container on the laptop before deploying it to Azure.</p>
+<pre class="in">docker build -t cloudnotes:test ./app ; docker run -d --name cn-test -p 5055:5000 cloudnotes:test ; curl http://127.0.0.1:5055/health</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>sha256:d60b0f8e4dd4...
+{&quot;db&quot;:&quot;/data/notes.db&quot;,&quot;notes&quot;:0,&quot;status&quot;:&quot;ok&quot;,&quot;vm&quot;:{&quot;error&quot;:&quot;HTTPConnectionPool(host=&#x27;169.254.169.254&#x27;, port=80): Max retries exceeded ... Connection refused&quot;}}   &lt;- expected: IMDS only exists inside Azure</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:48 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">03</span><span class="tag">Preparation &middot; step 0.2</span><span class="t">Sign in to Azure with the university account</span></div>
+<p><b>What it does:</b> Device-code login: the CLI shows a code, the user enters it at login.microsoft.com/device and signs in with the AIU account (MFA). The CLI then receives an Entra ID token.</p>
+<pre class="in">az login --use-device-code -o table</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>To sign in, use a web browser to open the page https://login.microsoft.com/device and enter the code ********* to authenticate.
+CloudName    IsDefault    Name                State    TenantDefaultDomain    TenantDisplayName
+-----------  -----------  ------------------  -------  ---------------------  --------------------------------
+AzureCloud   True         Azure for Students  Enabled  Aiu.edu.eg             Alamein International University</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:50 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">04</span><span class="tag">Preparation &middot; step 0.3</span><span class="t">Check the active subscription and my role</span></div>
+<p><b>What it does:</b> Confirms we are on the &#x27;Azure for Students&#x27; subscription (100 USD credit) and that my account is Owner of it.</p>
+<pre class="in">az account show --query &quot;{sub:name, user:user.name}&quot; -o json ; az role assignment list --all --assignee &lt;my-object-id&gt; -o table</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>{
+  &quot;sub&quot;: &quot;Azure for Students&quot;,
+  &quot;user&quot;: &quot;mohamed.abdelhaleem.2024@Aiu.edu.eg&quot;
+}
+Role    Scope
+------  ---------------------------------------------------
+Owner   /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:51 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">05</span><span class="tag">Preparation &middot; step 0.4</span><span class="t">Discover the allowed regions (Azure Policy)</span></div>
+<p><b>What it does:</b> Student subscriptions are restricted by an &#x27;Allowed resource deployment regions&#x27; policy assigned by the university/Microsoft. Deploying anywhere else would fail.</p>
+<pre class="in">az policy assignment list --query &quot;[].{name:displayName, params:parameters}&quot; -o json</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>[
+  {
+    &quot;name&quot;: &quot;Allowed resource deployment regions&quot;,
+    &quot;params&quot;: {
+      &quot;listOfAllowedLocations&quot;: {
+        &quot;value&quot;: [&quot;polandcentral&quot;, &quot;spaincentral&quot;, &quot;austriaeast&quot;, &quot;denmarkeast&quot;, &quot;italynorth&quot;]
+      }
+    }
+  }
+]</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:52 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">06</span><span class="tag">Preparation &middot; step 0.5</span><span class="t">Find a region where cheap B-series VMs are offered</span></div>
+<p><b>What it does:</b> For each allowed region, list the B-series sizes that have no restriction for this subscription. Only Denmark East returned any; the query came back empty for the other four allowed regions, so Denmark East was chosen.</p>
+<pre class="in">foreach ($l in &#x27;polandcentral&#x27;,&#x27;italynorth&#x27;,&#x27;spaincentral&#x27;,&#x27;austriaeast&#x27;,&#x27;denmarkeast&#x27;) { az vm list-skus -l $l --resource-type virtualMachines --query &quot;[?starts_with(name,&#x27;Standard_B&#x27;) &amp;&amp; length(restrictions)==`0`].name&quot; -o tsv }</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>polandcentral :
+italynorth :
+spaincentral :
+austriaeast :
+denmarkeast : Standard_B1ls, Standard_B1ms, Standard_B1s, Standard_B2ats_v2, Standard_B2als_v2, Standard_B2as_v2, ...</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:55 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">07</span><span class="tag">Preparation &middot; step 0.6</span><span class="t">Create an SSH key pair for the VM</span></div>
+<p><b>What it does:</b> Ed25519 key pair created in quiet mode (-q prints nothing); the public key is placed on the VM, the private key stays on the laptop (~/.ssh). Password login is disabled on the VM.</p>
+<pre class="in">ssh-keygen -t ed25519 -f ~/.ssh/cloudnotes_azure -N &#x27;&quot;&quot;&#x27; -C cloudnotes-azure -q</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 21:58 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">08</span><span class="tag">Setup &middot; step 1.1</span><span class="t">Select the subscription</span></div>
+<p><b>What it does:</b> Make sure every command runs against the Azure for Students subscription.</p>
+<pre class="in">az account set --subscription &#x27;Azure for Students&#x27;</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:05</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">09</span><span class="tag">Setup &middot; step 1.2</span><span class="t">Create the resource group</span></div>
+<p><b>What it does:</b> A resource group is the container for all bonus resources; deleting it at the end removes everything (cost control). Denmark East is one of the regions the university policy allows and the only one offering the B-series VM sizes.</p>
+<pre class="in">az group create --name rg-cse363-azure-bonus --location denmarkeast --tags project=cse363-azure-bonus owner=student env=demo -o table</pre>
+<div class="lbl">Output</div><pre>Location     Name
+-----------  ---------------------
+denmarkeast  rg-cse363-azure-bonus</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:05</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">10</span><span class="tag">Networking &middot; step 1.3</span><span class="t">Create the VNet with the public subnet</span></div>
+<p><b>What it does:</b> Creates the virtual network 10.10.0.0/16 (equivalent to an AWS VPC) and the public-facing subnet 10.10.1.0/24 where the web VM will live.</p>
+<pre class="in">az network vnet create -g rg-cse363-azure-bonus -n vnet-cloudnotes --location denmarkeast --address-prefixes 10.10.0.0/16 --subnet-name snet-public --subnet-prefixes 10.10.1.0/24 --tags project=cse363-azure-bonus owner=student env=demo -o table</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:08</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">11</span><span class="tag">Networking &middot; step 1.4</span><span class="t">Create the NSG for the public subnet</span></div>
+<p><b>What it does:</b> A Network Security Group is a stateful firewall (equivalent to an AWS Security Group / NACL).</p>
+<pre class="in">az network nsg create -g rg-cse363-azure-bonus -n nsg-public --location denmarkeast --tags project=cse363-azure-bonus owner=student env=demo -o table</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:27</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">12</span><span class="tag">Networking &middot; step 1.5</span><span class="t">Allow HTTP (80) from the Internet</span></div>
+<p><b>What it does:</b> Only the web port is open to everyone so the app can be reached from a browser.</p>
+<pre class="in">az network nsg rule create -g rg-cse363-azure-bonus --nsg-name nsg-public -n Allow-HTTP-Internet --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --source-port-ranges &#x27;*&#x27; --destination-address-prefixes &#x27;*&#x27; --destination-port-ranges 80 --description &#x27;Public web traffic&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Access    Description         DestinationAddressPrefix    DestinationPortRange    Direction    Name                 Priority    Protocol    ProvisioningState    ResourceGroup          SourceAddressPrefix    SourcePortRange
+--------  ------------------  --------------------------  ----------------------  -----------  -------------------  ----------  ----------  -------------------  ---------------------  ---------------------  -----------------
+Allow     Public web traffic  *                           80                      Inbound      Allow-HTTP-Internet  100         Tcp         Succeeded            rg-cse363-azure-bonus  Internet               *</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:31</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">13</span><span class="tag">Networking &middot; step 1.6</span><span class="t">Allow SSH (22) only from the admin IP</span></div>
+<p><b>What it does:</b> Administrative access is restricted to a single /32 address (my public IP) instead of 0.0.0.0/0.</p>
+<pre class="in">az network nsg rule create -g rg-cse363-azure-bonus --nsg-name nsg-public -n Allow-SSH-AdminIP --priority 110 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes 102.41.128.224/32 --source-port-ranges &#x27;*&#x27; --destination-address-prefixes &#x27;*&#x27; --destination-port-ranges 22 --description &#x27;Admin SSH from my IP only&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Access    Description                DestinationAddressPrefix    DestinationPortRange    Direction    Name               Priority    Protocol    ProvisioningState    ResourceGroup          SourceAddressPrefix    SourcePortRange
+--------  -------------------------  --------------------------  ----------------------  -----------  -----------------  ----------  ----------  -------------------  ---------------------  ---------------------  -----------------
+Allow     Admin SSH from my IP only  *                           22                      Inbound      Allow-SSH-AdminIP  110         Tcp         Succeeded            rg-cse363-azure-bonus  102.41.128.224/32      *</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:34</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">14</span><span class="tag">Networking &middot; step 1.7</span><span class="t">Explicitly deny all other inbound traffic from the Internet</span></div>
+<p><b>What it does:</b> Defence in depth: everything not allowed above is denied (Azure also has a default DenyAllInBound at 65500).</p>
+<pre class="in">az network nsg rule create -g rg-cse363-azure-bonus --nsg-name nsg-public -n Deny-All-Other-Internet --priority 4000 --direction Inbound --access Deny --protocol &#x27;*&#x27; --source-address-prefixes Internet --source-port-ranges &#x27;*&#x27; --destination-address-prefixes &#x27;*&#x27; --destination-port-ranges &#x27;*&#x27; --description &#x27;Deny everything else&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Access    Description           DestinationAddressPrefix    DestinationPortRange    Direction    Name                     Priority    Protocol    ProvisioningState    ResourceGroup          SourceAddressPrefix    SourcePortRange
+--------  --------------------  --------------------------  ----------------------  -----------  -----------------------  ----------  ----------  -------------------  ---------------------  ---------------------  -----------------
+Deny      Deny everything else  *                           *                       Inbound      Deny-All-Other-Internet  4000        *           Succeeded            rg-cse363-azure-bonus  Internet               *</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:37</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">15</span><span class="tag">Networking &middot; step 1.8</span><span class="t">Attach the NSG to the public subnet</span></div>
+<p><b>What it does:</b> Applying the NSG at subnet level protects every NIC placed in the subnet.</p>
+<pre class="in">az network vnet subnet update -g rg-cse363-azure-bonus --vnet-name vnet-cloudnotes -n snet-public --network-security-group nsg-public -o table</pre>
+<div class="lbl">Output</div><pre>AddressPrefix    DefaultOutboundAccess    Name         PrivateEndpointNetworkPolicies    PrivateLinkServiceNetworkPolicies    ProvisioningState    ResourceGroup
+---------------  -----------------------  -----------  --------------------------------  -----------------------------------  -------------------  ---------------------
+10.10.1.0/24     False                    snet-public  Disabled                          Enabled                              Succeeded            rg-cse363-azure-bonus</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:41</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">16</span><span class="tag">Networking &middot; step 1.9</span><span class="t">Create the NSG for the private subnet</span></div>
+<p><b>What it does:</b> Separate firewall for the private (backend) tier.</p>
+<pre class="in">az network nsg create -g rg-cse363-azure-bonus -n nsg-private --location denmarkeast --tags project=cse363-azure-bonus owner=student env=demo --query &#x27;NewNSG.name&#x27; -o tsv</pre>
+<div class="lbl">Output</div><pre>nsg-private</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:54</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">17</span><span class="tag">Networking &middot; step 1.10</span><span class="t">Allow only the public subnet to reach the private subnet</span></div>
+<p><b>What it does:</b> The backend tier (e.g. a database on 5432) may only be reached from the web tier 10.10.1.0/24, never from the Internet.</p>
+<pre class="in">az network nsg rule create -g rg-cse363-azure-bonus --nsg-name nsg-private -n Allow-From-Public-Subnet --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes 10.10.1.0/24 --source-port-ranges &#x27;*&#x27; --destination-address-prefixes 10.10.2.0/24 --destination-port-ranges 5432 6379 --description &#x27;Web tier to backend only&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Access    Description               DestinationAddressPrefix    Direction    Name                      Priority    Protocol    ProvisioningState    ResourceGroup          SourceAddressPrefix    SourcePortRange
+--------  ------------------------  --------------------------  -----------  ------------------------  ----------  ----------  -------------------  ---------------------  ---------------------  -----------------
+Allow     Web tier to backend only  10.10.2.0/24                Inbound      Allow-From-Public-Subnet  100         Tcp         Succeeded            rg-cse363-azure-bonus  10.10.1.0/24           *</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 21:59:57</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">18</span><span class="tag">Networking &middot; step 1.11</span><span class="t">Deny all Internet traffic to the private subnet</span></div>
+<p><b>What it does:</b> No inbound traffic from the Internet is allowed into the private tier, including SSH.</p>
+<pre class="in">az network nsg rule create -g rg-cse363-azure-bonus --nsg-name nsg-private -n Deny-Internet-Inbound --priority 4000 --direction Inbound --access Deny --protocol &#x27;*&#x27; --source-address-prefixes Internet --source-port-ranges &#x27;*&#x27; --destination-address-prefixes &#x27;*&#x27; --destination-port-ranges &#x27;*&#x27; --description &#x27;Private subnet: no Internet ingress&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Access    Description                          DestinationAddressPrefix    DestinationPortRange    Direction    Name                   Priority    Protocol    ProvisioningState    ResourceGroup          SourceAddressPrefix    SourcePortRange
+--------  -----------------------------------  --------------------------  ----------------------  -----------  ---------------------  ----------  ----------  -------------------  ---------------------  ---------------------  -----------------
+Deny      Private subnet: no Internet ingress  *                           *                       Inbound      Deny-Internet-Inbound  4000        *           Succeeded            rg-cse363-azure-bonus  Internet               *</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:00:00</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">19</span><span class="tag">Networking &middot; step 1.12</span><span class="t">Create the private subnet</span></div>
+<p><b>What it does:</b> 10.10.2.0/24 with no default outbound Internet access, its own NSG and a Microsoft.Storage service endpoint so backend resources reach Storage over the Azure backbone. Resources here get no public IPs.</p>
+<pre class="in">az network vnet subnet create -g rg-cse363-azure-bonus --vnet-name vnet-cloudnotes -n snet-private --address-prefixes 10.10.2.0/24 --network-security-group nsg-private --default-outbound false --service-endpoints Microsoft.Storage -o table</pre>
+<div class="lbl">Output</div><pre>AddressPrefix    DefaultOutboundAccess    Name          PrivateEndpointNetworkPolicies    PrivateLinkServiceNetworkPolicies    ProvisioningState    ResourceGroup
+---------------  -----------------------  ------------  --------------------------------  -----------------------------------  -------------------  ---------------------
+10.10.2.0/24     False                    snet-private  Disabled                          Enabled                              Succeeded            rg-cse363-azure-bonus</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:00:03</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">20</span><span class="tag">Networking &middot; step 1.13</span><span class="t">Verify the VNet and both subnets</span></div>
+<p><b>What it does:</b> Shows the address space of each subnet, the NSG attached to it and whether default outbound Internet access is disabled.</p>
+<pre class="in">az network vnet subnet list -g rg-cse363-azure-bonus --vnet-name vnet-cloudnotes --query &#x27;[].{Subnet:name, Prefix:addressPrefix, NSG:networkSecurityGroup.id, DefaultOutbound:defaultOutboundAccess}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Subnet        Prefix        NSG                                                                                                                                                     DefaultOutbound
+------------  ------------  ------------------------------------------------------------------------------------------------------------------------------------------------------  -----------------
+snet-public   10.10.1.0/24  /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Network/networkSecurityGroups/nsg-public   False
+snet-private  10.10.2.0/24  /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Network/networkSecurityGroups/nsg-private  False</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:00:26</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">21</span><span class="tag">Compute &middot; step 2.1</span><span class="t">Create a static Standard public IP with a DNS name</span></div>
+<p><b>What it does:</b> Gives the VM a fixed public address and a friendly DNS name for the browser demo.</p>
+<pre class="in">az network public-ip create -g rg-cse363-azure-bonus -n pip-cloudnotes --location denmarkeast --sku Standard --allocation-method Static --dns-name cloudnotes-zes25 --tags project=cse363-azure-bonus owner=student env=demo --query &#x27;publicIp.{IP:ipAddress, FQDN:dnsSettings.fqdn}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>IP            FQDN
+------------  -----------------------------------------------
+9.205.26.179  cloudnotes-zes25.denmarkeast.cloudapp.azure.com</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:00:28</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">22</span><span class="tag">Compute &middot; step 2.2</span><span class="t">Create the Ubuntu Linux VM</span></div>
+<p><b>What it does:</b> Ubuntu 24.04 LTS on Standard_B1s (1 vCPU, 1 GiB, burstable and among the cheapest sizes) in the public subnet, SSH-key only (no password), system-assigned managed identity enabled, Standard SSD OS disk, no NIC-level NSG because the subnet NSG already protects it.</p>
+<pre class="in">az vm create -g rg-cse363-azure-bonus -n vm-cloudnotes --location denmarkeast --image Ubuntu2404 --size Standard_B1s --admin-username azureuser --ssh-key-values D:\Azure\scripts\cloudnotes_azure.pub --authentication-type ssh --vnet-name vnet-cloudnotes --subnet snet-public --public-ip-address pip-cloudnotes --nsg &#x27;&quot;&quot;&#x27; --os-disk-name osdisk-cloudnotes --storage-sku StandardSSD_LRS --os-disk-size-gb 30 --assign-identity &#x27;[system]&#x27; --tags project=cse363-azure-bonus owner=student env=demo -o table</pre>
+<div class="lbl">Output</div><pre>ResourceGroup          PowerState    PublicIpAddress    Fqdns                                            PrivateIpAddress    MacAddress         Location
+---------------------  ------------  -----------------  -----------------------------------------------  ------------------  -----------------  -----------
+rg-cse363-azure-bonus  VM running    9.205.26.179       cloudnotes-zes25.denmarkeast.cloudapp.azure.com  10.10.1.4           38-33-C5-FE-41-45  denmarkeast</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:00:48</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">23</span><span class="tag">Compute &middot; step 2.3</span><span class="t">Try to enable daily auto-shutdown (cost control)</span></div>
+<p><b>What it does:</b> Attempt to deallocate the VM automatically every night so it does not use credit when forgotten. Azure rejected it in this region.</p>
+<pre class="in">az vm auto-shutdown -g rg-cse363-azure-bonus -n vm-cloudnotes --time 2200 --query &#x27;{status:status, time:dailyRecurrence.time, tz:timeZoneId}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>ERROR: (LocationNotAvailableForResourceType) The provided location &#x27;denmarkeast&#x27; is not available for resource
+type &#x27;Microsoft.DevTestLab/schedules&#x27;. List of available regions for the resource type is &#x27;westcentralus,southcentralus
+,centralus,qatarcentral,australiacentral,australiasoutheast,brazilsoutheast,canadacentral,centralindia,eastasia,eastus,
+francecentral,japaneast,koreacentral,northeurope,southafricanorth,switzerlandnorth,uaenorth,ukwest,westindia,australiac
+entral2,australiaeast,brazilsouth,canadaeast,eastus2,francesouth,germanywestcentral,japanwest,jioindiawest,koreasouth,n
+orthcentralus,norwayeast,southindia,southeastasia,swedencentral,switzerlandwest,uksouth,westeurope,westus,westus2,westu
+s3&#x27;.
+
+Code: LocationNotAvailableForResourceType
+Message: The provided location &#x27;denmarkeast&#x27; is not available for resource type &#x27;Microsoft.DevTestLab/schedules&#x27;. List
+of available regions for the resource type is &#x27;westcentralus,southcentralus,centralus,qatarcentral,australiacentral,aus
+traliasoutheast,brazilsoutheast,canadacentral,centralindia,eastasia,eastus,francecentral,japaneast,koreacentral,northeu
+rope,southafricanorth,switzerlandnorth,uaenorth,ukwest,westindia,australiacentral2,australiaeast,brazilsouth,canadaeast
+,eastus2,francesouth,germanywestcentral,japanwest,jioindiawest,koreasouth,northcentralus,norwayeast,southindia,southeas
+tasia,swedencentral,switzerlandwest,uksouth,westeurope,westus,westus2,westus3&#x27;.</pre>
+<p class="small"><span class='bad'>Result: Not available in Denmark East: auto-shutdown is implemented as a Microsoft.DevTestLab/schedules resource, which is not offered in this region. Cost control was done with a budget (step 5.1) and the cleanup script instead.</span> &middot; executed 2026-12-18 22:02:07</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">24</span><span class="tag">Storage &middot; step 3.1</span><span class="t">Create a managed data disk</span></div>
+<p><b>What it does:</b> A separate 4 GiB Standard SSD managed disk keeps application data independent from the OS disk (equivalent to an AWS EBS volume).</p>
+<pre class="in">az disk create -g rg-cse363-azure-bonus -n disk-appdata --location denmarkeast --size-gb 4 --sku StandardSSD_LRS --tags project=cse363-azure-bonus owner=student env=demo --query &#x27;{Name:name, SizeGB:diskSizeGB, Sku:sku.name, State:diskState}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Name          SizeGB    Sku              State
+------------  --------  ---------------  ----------
+disk-appdata  4         StandardSSD_LRS  Unattached</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:02:10</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">25</span><span class="tag">Storage &middot; step 3.2</span><span class="t">Attach the data disk to the VM</span></div>
+<p><b>What it does:</b> Attaches the disk at LUN 0; it shows up inside Linux as a new block device.</p>
+<pre class="in">az vm disk attach -g rg-cse363-azure-bonus --vm-name vm-cloudnotes --name disk-appdata --lun 0 -o none</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:02:13</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">26</span><span class="tag">Storage &middot; step 3.3</span><span class="t">Verify the disks of the VM</span></div>
+<p><b>What it does:</b> Lists the OS disk and the attached data disk.</p>
+<pre class="in">az vm show -g rg-cse363-azure-bonus -n vm-cloudnotes --query &#x27;{OSDisk:storageProfile.osDisk.name, DataDisks:storageProfile.dataDisks[].{Name:name,Lun:lun,SizeGB:diskSizeGB}}&#x27; -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;DataDisks&quot;: [
+    {
+      &quot;Lun&quot;: 0,
+      &quot;Name&quot;: &quot;disk-appdata&quot;,
+      &quot;SizeGB&quot;: 4
+    }
+  ],
+  &quot;OSDisk&quot;: &quot;osdisk-cloudnotes&quot;
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:02:20</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">27</span><span class="tag">Compute &middot; step 2.4</span><span class="t">Test SSH access with the private key</span></div>
+<p><b>What it does:</b> Confirms key-based SSH works from the allowed admin IP (the NSG blocks port 22 for everyone else).</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;hostnamectl --static; lsb_release -ds; nproc; free -h | head -2&#x27;</pre>
+<div class="lbl">Output</div><pre>hosts.
+
+vm-cloudnotes
+Ubuntu 24.04.5 LTS
+1
+               total        used        free      shared  buff/cache   available
+Mem:           887Mi       255Mi       288Mi       4.0Mi       370Mi       632Mi</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:02:55</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">28</span><span class="tag">Compute &middot; step 2.5</span><span class="t">Copy the setup script and the application to the VM</span></div>
+<p><b>What it does:</b> scp uploads the disk/Docker setup script and the app source (Dockerfile, compose file, Flask code) over SSH.</p>
+<pre class="in">scp -i ~/.ssh/cloudnotes_azure -r scripts/vm-setup.sh app azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com:~/</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:02:59</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">29</span><span class="tag">Storage &middot; step 3.4</span><span class="t">Format and mount the data disk, install Docker</span></div>
+<p><b>What it does:</b> Runs vm-setup.sh on the VM: creates an ext4 file system on the managed disk, mounts it at /mnt/appdata through /etc/fstab (by UUID) and installs Docker Engine + Compose.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;sudo bash ~/vm-setup.sh&#x27;</pre>
+<div class="lbl">Output</div><pre>== 1. Find the managed data disk attached at LUN 0
+data disk = /dev/sdc
+NAME     SIZE TYPE FSTYPE MOUNTPOINT
+sda       30G disk
+├─sda1    29G part ext4   /
+├─sda14    4M part
+├─sda15  106M part vfat   /boot/efi
+└─sda16  913M part ext4   /boot
+sdb        4G disk
+└─sdb1     4G part ext4   /mnt
+sdc        4G disk
+sr0      628K rom
+== 2. Create an ext4 file system (only if the disk is empty)
+== 3. Mount it permanently at /mnt/appdata (fstab by UUID, nofail)
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc        3.9G   24K  3.7G   1% /mnt/appdata
+== 4. Install Docker Engine + Compose plugin from the Ubuntu repositories
+ssh :
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:03:05</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">30</span><span class="tag">Identity &middot; step 4.1</span><span class="t">Get my own user object id</span></div>
+<p><b>What it does:</b> Needed to give my user a data-plane role on the storage account (Owner on the subscription does NOT include reading/writing blob data).</p>
+<pre class="in">az ad signed-in-user show --query &#x27;{UPN:userPrincipalName, ObjectId:id}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>UPN                                  ObjectId
+-----------------------------------  ------------------------------------
+mohamed.abdelhaleem.2024@Aiu.edu.eg  e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:04:00</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">31</span><span class="tag">Storage &middot; step 3.7</span><span class="t">Register the Microsoft.Storage resource provider</span></div>
+<p><b>What it does:</b> The first storage account creation failed with SubscriptionNotFound because the student subscription had never used Storage; resource providers must be registered once per subscription.</p>
+<pre class="in">az provider register --namespace Microsoft.Storage --wait</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:04:05</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">32</span><span class="tag">Storage &middot; step 3.7b</span><span class="t">Check the provider registration state</span></div>
+<p><b>What it does:</b> Must show Registered before creating the account.</p>
+<pre class="in">az provider show -n Microsoft.Storage --query registrationState -o tsv</pre>
+<div class="lbl">Output</div><pre>Registered</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:05:21</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">33</span><span class="tag">Storage &middot; step 3.8</span><span class="t">Create the Storage Account</span></div>
+<p><b>What it does:</b> StorageV2, Standard_LRS (cheapest redundancy), HTTPS only, TLS 1.2 minimum, anonymous blob access disabled and shared-key (account key) access disabled so that every request must use Entra ID (RBAC) or a user-delegation SAS (equivalent to an S3 bucket&#x27;s account).</p>
+<pre class="in">az storage account create -g rg-cse363-azure-bonus -n stcloudnoteszes25 --location denmarkeast --sku Standard_LRS --kind StorageV2 --access-tier Hot --https-only true --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false --tags project=cse363-azure-bonus owner=student env=demo --query &#x27;{Name:name, Sku:sku.name, Kind:kind, HttpsOnly:enableHttpsTrafficOnly, MinTLS:minimumTlsVersion, PublicBlob:allowBlobPublicAccess, SharedKey:allowSharedKeyAccess}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Name               Sku           Kind       HttpsOnly    MinTLS    PublicBlob    SharedKey
+-----------------  ------------  ---------  -----------  --------  ------------  -----------
+stcloudnoteszes25  Standard_LRS  StorageV2  True         TLS1_2    False         False</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:05:30</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">34</span><span class="tag">Identity &middot; step 4.2</span><span class="t">Assign myself Storage Blob Data Contributor on the storage account only</span></div>
+<p><b>What it does:</b> Least privilege for the administrator: read/write blob data in this one storage account, nothing else. Required because shared-key access is disabled.</p>
+<pre class="in">az role assignment create --assignee-object-id e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9 --assignee-principal-type User --role &#x27;Storage Blob Data Contributor&#x27; --scope /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25 --query &#x27;{Role:roleDefinitionName, Scope:scope}&#x27; -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;Role&quot;: null,
+  &quot;Scope&quot;: &quot;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25&quot;
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:05:58</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">35</span><span class="tag">Storage &middot; step 3.9</span><span class="t">Create the private blob container</span></div>
+<p><b>What it does:</b> Container &#x27;appfiles&#x27; with no anonymous access; created with --auth-mode login (Entra ID token) since keys are disabled.</p>
+<pre class="in">az storage container create --account-name stcloudnoteszes25 -n appfiles --public-access off --auth-mode login -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;created&quot;: true
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:06:02</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">36</span><span class="tag">Identity &middot; step 4.3</span><span class="t">Read the VM&#x27;s system-assigned managed identity</span></div>
+<p><b>What it does:</b> The VM was created with --assign-identity [system]; this is its service principal in Entra ID (like an AWS EC2 instance profile / IAM role).</p>
+<pre class="in">az vm identity show -g rg-cse363-azure-bonus -n vm-cloudnotes --query &#x27;{Type:type, PrincipalId:principalId}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Type            PrincipalId
+--------------  ------------------------------------
+SystemAssigned  c1cc61ac-143a-4fb3-b95b-8815f0a0885b</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:06:16</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">37</span><span class="tag">Identity &middot; step 4.4</span><span class="t">Grant the VM read-only access to ONE container</span></div>
+<p><b>What it does:</b> Principle of least privilege: the app only needs to list/read files, so the identity gets Storage Blob Data Reader (not Contributor, not Owner) and the scope is narrowed to the single container appfiles, not the account, resource group or subscription.</p>
+<pre class="in">az role assignment create --assignee-object-id c1cc61ac-143a-4fb3-b95b-8815f0a0885b --assignee-principal-type ServicePrincipal --role &#x27;Storage Blob Data Reader&#x27; --scope &#x27;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25/blobServices/default/containers/appfiles&#x27; -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;condition&quot;: null,
+  &quot;conditionVersion&quot;: null,
+  &quot;createdBy&quot;: null,
+  &quot;createdOn&quot;: &quot;2026-12-18T20:06:24.835409+00:00&quot;,
+  &quot;delegatedManagedIdentityResourceId&quot;: null,
+  &quot;description&quot;: null,
+  &quot;id&quot;: &quot;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25/blobServices/default/containers/appfiles/providers/Microsoft.Authorization/roleAssignments/0dec0344-b6fa-4f8c-af5c-00c41e3b61ea&quot;,
+  &quot;name&quot;: &quot;0dec0344-b6fa-4f8c-af5c-00c41e3b61ea&quot;,
+  &quot;principalId&quot;: &quot;c1cc61ac-143a-4fb3-b95b-8815f0a0885b&quot;,
+  &quot;principalType&quot;: &quot;ServicePrincipal&quot;,
+  &quot;resourceGroup&quot;: &quot;rg-cse363-azure-bonus&quot;,
+  &quot;roleDefinitionId&quot;: &quot;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1&quot;,
+  &quot;scope&quot;: &quot;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25/blobServices/default/containers/appfiles&quot;,
+  &quot;systemData&quot;: null,
+  &quot;type&quot;: &quot;Microsoft.Authorization/roleAssignments&quot;,
+  &quot;updatedBy&quot;: &quot;e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9&quot;,
+  &quot;updatedOn&quot;: &quot;2026-12-18T20:06:25.348423+00:00&quot;
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:06:21</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">38</span><span class="tag">Storage &middot; step 3.10</span><span class="t">Upload files to the blob container</span></div>
+<p><b>What it does:</b> Uploads two files using my Entra ID identity (Storage Blob Data Contributor).</p>
+<pre class="in">az storage blob upload-batch --account-name stcloudnoteszes25 -d appfiles -s app/sample-files --auth-mode login --overwrite -o table</pre>
+<div class="lbl">Output</div><pre>az :
+
+1/2: &quot;docker-compose.yml&quot;[############################################]  100.0000%
+2/2: &quot;hello.txt&quot;[#####################################################]  100.0000%
+Finished[#############################################################]  100.0000%
+Blob                                                                         Last Modified              Type              ETag
+---------------------------------------------------------------------------  -------------------------  ----------------  -------------------
+https://stcloudnoteszes25.blob.core.windows.net/appfiles/docker-compose.yml  2026-12-18T20:06:29+00:00  application/yaml  &quot;0x8DF5D4267BC8F4D&quot;
+https://stcloudnoteszes25.blob.core.windows.net/appfiles/hello.txt           2026-12-18T20:06:30+00:00  text/plain        &quot;0x8DF5D4267CCB553&quot;</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:06:26</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">39</span><span class="tag">Storage &middot; step 3.11</span><span class="t">List the blobs in the container</span></div>
+<p><b>What it does:</b> Verifies the upload.</p>
+<pre class="in">az storage blob list --account-name stcloudnoteszes25 -c appfiles --auth-mode login --query &#x27;[].{Name:name, Size:properties.contentLength, Tier:properties.blobTier, Modified:properties.lastModified}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Name                Size    Tier    Modified
+------------------  ------  ------  -------------------------
+docker-compose.yml  386     Hot     2026-12-18T20:06:29+00:00
+hello.txt           155     Hot     2026-12-18T20:06:30+00:00</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:06:28</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">40</span><span class="tag">Compute &middot; step 2.6</span><span class="t">Build and start the container with Docker Compose</span></div>
+<p><b>What it does:</b> Builds the CloudNotes image on the VM (python:3.12-slim + Flask + Gunicorn, runs as non-root) and starts it with restart policy unless-stopped, publishing host port 80 -&gt; container 5000 and mounting the managed disk /mnt/appdata at /data.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;cd ~/app &amp;&amp; echo STORAGE_ACCOUNT=stcloudnoteszes25 &gt; .env &amp;&amp; sudo docker compose up -d --build&#x27;</pre>
+<div class="lbl">Output</div><pre>#13 DONE 0.0s
+ web  Built
+ Network app_default  Creating
+ Network app_default  Created
+ Container cloudnotes  Creating
+ Container cloudnotes  Created
+ Container cloudnotes  Starting
+ Container cloudnotes  Started</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:06:39</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">41</span><span class="tag">Compute &middot; step 2.7</span><span class="t">Check the running container</span></div>
+<p><b>What it does:</b> docker ps shows the container, image, status and the 80-&gt;5000 port mapping.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;sudo docker ps; sudo docker images cloudnotes&#x27;</pre>
+<div class="lbl">Output</div><pre>CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS          PORTS                                     NAMES
+38f62b71488c   cloudnotes:1.0   &quot;gunicorn -w 2 -b 0.…&quot;   12 seconds ago   Up 11 seconds   0.0.0.0:80-&gt;5000/tcp, [::]:80-&gt;5000/tcp   cloudnotes
+
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+cloudnotes:1.0   8ef92f777225        192MB         46.5MB   U</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:08</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">42</span><span class="tag">Compute &middot; step 2.8</span><span class="t">Test the application from the Internet</span></div>
+<p><b>What it does:</b> HTTP request to the public DNS name proves the app is reachable through the NSG rule on port 80.</p>
+<pre class="in">curl -s -o NUL -w &#x27;HTTP %{http_code} in %{time_total}s&#x27; http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/</pre>
+<div class="lbl">Output</div><pre>HTTP 200 in 0.310918s</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:10</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">43</span><span class="tag">Compute &middot; step 2.8b</span><span class="t">Add sample notes through the web application (3 requests, one shown)</span></div>
+<p><b>What it does:</b> Three HTTP POST requests store notes in SQLite on the managed disk (they are used later in the persistence and snapshot tests).</p>
+<pre class="in">curl -X POST --data-urlencode &quot;text=First note saved on the Azure managed disk&quot; http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/</pre>
+<div class="lbl">Output (shortened, written up after the run)</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed around 2026-12-18 22:07 (approximate)</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">44</span><span class="tag">Compute &middot; step 2.9</span><span class="t">Call the /health endpoint</span></div>
+<p><b>What it does:</b> Returns JSON with the note count, DB path on the managed disk and VM metadata read from IMDS.</p>
+<pre class="in">curl -s http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/health</pre>
+<div class="lbl">Output</div><pre>{&quot;db&quot;:&quot;/data/notes.db&quot;,&quot;notes&quot;:3,&quot;status&quot;:&quot;ok&quot;,&quot;vm&quot;:{&quot;location&quot;:&quot;DenmarkEast&quot;,&quot;name&quot;:&quot;vm-cloudnotes&quot;,&quot;os&quot;:&quot;ubuntu-24_04-lts server&quot;,&quot;resourceGroup&quot;:&quot;rg-cse363-azure-bonus&quot;,&quot;vmSize&quot;:&quot;Standard_B1s&quot;}}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:11</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">45</span><span class="tag">Identity &middot; step 4.5</span><span class="t">Test managed identity access from the app (/files)</span></div>
+<p><b>What it does:</b> The /files page lists the blob container using only the VM&#x27;s managed identity token from IMDS; success proves the container-scoped Storage Blob Data Reader role works.</p>
+<pre class="in">curl -s http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/files | Select-String -Pattern &#x27;Authorized|Access failed|hello.txt|docker-compose.yml&#x27; | ForEach-Object { $_.Line.Trim() }</pre>
+<div class="lbl">Output</div><pre>&lt;p class=&quot;ok&quot;&gt;✔ Authorized via Azure RBAC&lt;/p&gt;
+&lt;tr&gt;&lt;td&gt;docker-compose.yml&lt;/td&gt;&lt;td&gt;386&lt;/td&gt;&lt;td class=&quot;muted&quot;&gt;Fri, 18 Dec 2026 20:06:29 GMT&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;hello.txt&lt;/td&gt;&lt;td&gt;155&lt;/td&gt;&lt;td class=&quot;muted&quot;&gt;Fri, 18 Dec 2026 20:06:30 GMT&lt;/td&gt;&lt;/tr&gt;</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:11</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">46</span><span class="tag">Networking &middot; step 1.14</span><span class="t">Show the effective security rules on the VM&#x27;s NIC</span></div>
+<p><b>What it does:</b> Effective rules = the subnet NSG rules + Azure defaults actually applied to the VM.</p>
+<pre class="in">az network nic list-effective-nsg -g rg-cse363-azure-bonus -n vm-cloudnotesVMNic --query &#x27;value[0].effectiveSecurityRules[?direction==`Inbound`].{Name:name, Priority:priority, Access:access, Ports:join(&#x27;&#x27;,&#x27;&#x27;,destinationPortRanges), Source:join(&#x27;&#x27;,&#x27;&#x27;,sourceAddressPrefixes)}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Name                                                Priority    Access    Ports    Source
+--------------------------------------------------  ----------  --------  -------  -----------------
+securityRules/Allow-HTTP-Internet                   100         Allow     80-80    Internet
+securityRules/Allow-SSH-AdminIP                     110         Allow     22-22    102.41.128.224/32
+securityRules/Deny-All-Other-Internet               4000        Deny      0-65535  Internet
+defaultSecurityRules/AllowVnetInBound               65000       Allow     0-65535  VirtualNetwork
+defaultSecurityRules/AllowAzureLoadBalancerInBound  65001       Allow     0-65535  AzureLoadBalancer
+defaultSecurityRules/DenyAllInBound                 65500       Deny      0-65535  0.0.0.0/0,::/0</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:24</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">47</span><span class="tag">Networking &middot; step 1.15</span><span class="t">IP flow verify: SSH from a random Internet address</span></div>
+<p><b>What it does:</b> Network Watcher simulates a packet from 8.8.8.8 to port 22 on the VM and reports which NSG rule decides it.</p>
+<pre class="in">az network watcher test-ip-flow -g rg-cse363-azure-bonus --vm vm-cloudnotes --direction Inbound --protocol TCP --local 10.10.1.4:22 --remote 8.8.8.8:50000 -o table</pre>
+<div class="lbl">Output</div><pre>Access    RuleName
+--------  -------------------------------------
+Deny      securityRules/Deny-All-Other-Internet</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:27</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">48</span><span class="tag">Networking &middot; step 1.16</span><span class="t">IP flow verify: SSH from the admin IP</span></div>
+<p><b>What it does:</b> Same test from my own IP: must be allowed by Allow-SSH-AdminIP.</p>
+<pre class="in">az network watcher test-ip-flow -g rg-cse363-azure-bonus --vm vm-cloudnotes --direction Inbound --protocol TCP --local 10.10.1.4:22 --remote 102.41.128.224:50000 -o table</pre>
+<div class="lbl">Output</div><pre>Access    RuleName
+--------  -------------------------------
+Allow     securityRules/Allow-SSH-AdminIP</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:42</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">49</span><span class="tag">Networking &middot; step 1.17</span><span class="t">IP flow verify: HTTP from the Internet</span></div>
+<p><b>What it does:</b> Port 80 from any address must be allowed by Allow-HTTP-Internet.</p>
+<pre class="in">az network watcher test-ip-flow -g rg-cse363-azure-bonus --vm vm-cloudnotes --direction Inbound --protocol TCP --local 10.10.1.4:80 --remote 8.8.8.8:50000 -o table</pre>
+<div class="lbl">Output</div><pre>Access    RuleName
+--------  ---------------------------------
+Allow     securityRules/Allow-HTTP-Internet</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:07:57</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">50</span><span class="tag">Networking &middot; step 1.18</span><span class="t">Try the container port 5000 directly from the Internet</span></div>
+<p><b>What it does:</b> Port 5000 is not opened in the NSG, so the connection times out (only port 80 is published).</p>
+<pre class="in">curl -s -m 8 -o NUL -w &#x27;HTTP %{http_code} (000 = blocked / timed out)&#x27; http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com:5000/</pre>
+<div class="lbl">Output</div><pre>HTTP 000 (000 = blocked / timed out)</pre>
+<p class="small"><span class='warn'>Result: Expected failure: port 5000 is not opened in the NSG, so the connection times out (HTTP 000).</span> &middot; executed 2026-12-18 22:08:12</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">51</span><span class="tag">Storage &middot; step 3.5</span><span class="t">Show the application data on the managed disk</span></div>
+<p><b>What it does:</b> The SQLite database written by the container lives on the managed disk mounted at /mnt/appdata (/dev/sdc), separate from the OS disk.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;df -h /mnt/appdata; ls -l /mnt/appdata; grep appdata /etc/fstab&#x27;</pre>
+<div class="lbl">Output</div><pre>Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc        3.9G   36K  3.7G   1% /mnt/appdata
+total 28
+drwx------ 2 root      root      16384 Dec 18 20:03 lost+found
+-rw-r--r-- 1 azureuser azureuser 12288 Dec 18 20:07 notes.db
+UUID=5a5a3802-4c99-4324-bd33-240f742cd61b /mnt/appdata ext4 defaults,nofail 0 2</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:09:29</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">52</span><span class="tag">Storage &middot; step 3.6</span><span class="t">Persistence test: restart container and reboot the VM</span></div>
+<p><b>What it does:</b> Recreates the container and reboots the VM; the notes must still be there because they are on the managed disk, not in the container layer.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;cd ~/app &amp;&amp; sudo docker compose down &amp;&amp; sudo docker compose up -d &amp;&amp; sudo reboot&#x27;  ;  curl http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/health</pre>
+<div class="lbl">Output</div><pre>{&quot;db&quot;:&quot;/data/notes.db&quot;,&quot;notes&quot;:3,&quot;status&quot;:&quot;ok&quot;,&quot;vm&quot;:{&quot;location&quot;:&quot;DenmarkEast&quot;,&quot;name&quot;:&quot;vm-cloudnotes&quot;,&quot;os&quot;:&quot;ubuntu-24_04-lts server&quot;,&quot;resourceGroup&quot;:&quot;rg-cse363-azure-bonus&quot;,&quot;vmSize&quot;:&quot;Standard_B1s&quot;}}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:09:31</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">53</span><span class="tag">Storage &middot; step 3.12</span><span class="t">Flush writes before the snapshot</span></div>
+<p><b>What it does:</b> sync flushes the file-system cache so the snapshot is crash-consistent.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;sync; sudo docker exec cloudnotes ls -l /data&#x27;</pre>
+<div class="lbl">Output</div><pre>total 28
+drwx------ 2 root    root    16384 Dec 18 20:03 lost+found
+-rw-r--r-- 1 appuser appuser 12288 Dec 18 20:07 notes.db</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:10:49</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">54</span><span class="tag">Storage &middot; step 3.13</span><span class="t">Create an incremental snapshot of the data disk</span></div>
+<p><b>What it does:</b> A point-in-time copy of the managed disk (equivalent to an AWS EBS snapshot). Incremental snapshots on Standard storage only bill for changed data, the cheapest option.</p>
+<pre class="in">az snapshot create -g rg-cse363-azure-bonus -n snap-appdata-1 --location denmarkeast --source disk-appdata --incremental true --sku Standard_LRS --tags project=cse363-azure-bonus owner=student env=demo --query &#x27;{Name:name, SourceDisk:creationData.sourceResourceId, SizeGB:diskSizeGB, Incremental:incremental, State:provisioningState}&#x27; -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;Incremental&quot;: true,
+  &quot;Name&quot;: &quot;snap-appdata-1&quot;,
+  &quot;SizeGB&quot;: 4,
+  &quot;SourceDisk&quot;: &quot;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Compute/disks/disk-appdata&quot;,
+  &quot;State&quot;: &quot;Succeeded&quot;
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:10:51</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">55</span><span class="tag">Storage &middot; step 3.14</span><span class="t">Simulate data loss</span></div>
+<p><b>What it does:</b> Deletes the database file from the data disk to simulate an accident (all notes are lost).</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;cd ~/app &amp;&amp; sudo docker compose stop &amp;&amp; sudo rm -f /mnt/appdata/notes.db &amp;&amp; sudo docker compose start&#x27;  ;  curl http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/health</pre>
+<div class="lbl">Output</div><pre>{&quot;db&quot;:&quot;/data/notes.db&quot;,&quot;notes&quot;:0,&quot;status&quot;:&quot;ok&quot;,&quot;vm&quot;:{&quot;location&quot;:&quot;DenmarkEast&quot;,&quot;name&quot;:&quot;vm-cloudnotes&quot;,&quot;os&quot;:&quot;ubuntu-24_04-lts server&quot;,&quot;resourceGroup&quot;:&quot;rg-cse363-azure-bonus&quot;,&quot;vmSize&quot;:&quot;Standard_B1s&quot;}}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:11:22</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">56</span><span class="tag">Storage &middot; step 3.15</span><span class="t">Create a new managed disk from the snapshot</span></div>
+<p><b>What it does:</b> Restores the point-in-time copy into a new disk.</p>
+<pre class="in">az disk create -g rg-cse363-azure-bonus -n disk-appdata-restored --location denmarkeast --source snap-appdata-1 --sku StandardSSD_LRS --tags project=cse363-azure-bonus owner=student env=demo --query &#x27;{Name:name, SizeGB:diskSizeGB, SourceSnapshot:creationData.sourceResourceId}&#x27; -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;Name&quot;: &quot;disk-appdata-restored&quot;,
+  &quot;SizeGB&quot;: 4,
+  &quot;SourceSnapshot&quot;: &quot;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Compute/snapshots/snap-appdata-1&quot;
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:11:44</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">57</span><span class="tag">Storage &middot; step 3.16</span><span class="t">Attach the restored disk to the VM</span></div>
+<p><b>What it does:</b> Hot-attaches the restored disk at LUN 1 (no reboot needed).</p>
+<pre class="in">az vm disk attach -g rg-cse363-azure-bonus --vm-name vm-cloudnotes --name disk-appdata-restored --lun 1 -o none</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:11:58</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">58</span><span class="tag">Storage &middot; step 3.17</span><span class="t">Mount the restored disk and recover the data</span></div>
+<p><b>What it does:</b> Mounts LUN 1 read-only at /mnt/restore, copies notes.db back to the live data disk, restarts the container, then unmounts the restored disk.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;sudo mkdir -p /mnt/restore &amp;&amp; sudo mount -o ro,noload $(readlink -f /dev/disk/azure/scsi1/lun1) /mnt/restore &amp;&amp; ls -l /mnt/restore &amp;&amp; cd ~/app &amp;&amp; sudo docker compose stop &amp;&amp; sudo cp -p /mnt/restore/notes.db /mnt/appdata/notes.db &amp;&amp; sudo docker compose start &amp;&amp; sudo umount /mnt/restore&#x27;  ;  curl http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/health</pre>
+<div class="lbl">Output</div><pre>total 28
+drwx------ 2 root      root      16384 Dec 18 20:03 lost+found
+-rw-r--r-- 1 azureuser azureuser 12288 Dec 18 20:07 notes.db
+{&quot;db&quot;:&quot;/data/notes.db&quot;,&quot;notes&quot;:3,&quot;status&quot;:&quot;ok&quot;,&quot;vm&quot;:{&quot;location&quot;:&quot;DenmarkEast&quot;,&quot;name&quot;:&quot;vm-cloudnotes&quot;,&quot;os&quot;:&quot;ubuntu-24_04-lts server&quot;,&quot;resourceGroup&quot;:&quot;rg-cse363-azure-bonus&quot;,&quot;vmSize&quot;:&quot;Standard_B1s&quot;}}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:12:04</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">59</span><span class="tag">Storage &middot; step 3.18</span><span class="t">Generate a user-delegation SAS for one blob</span></div>
+<p><b>What it does:</b> Creates a temporary URL that grants read-only (r) access to hello.txt only, valid for 2 hours, HTTPS only. --as-user signs it with a user delegation key from Entra ID instead of the storage account key (account keys are disabled), so it can also be revoked by revoking the delegation key.</p>
+<pre class="in">az storage blob generate-sas --account-name stcloudnoteszes25 -c appfiles -n hello.txt --permissions r --expiry 2026-12-18T22:15Z --auth-mode login --as-user --https-only --full-uri -o tsv</pre>
+<div class="lbl">Output</div><pre>https://stcloudnoteszes25.blob.core.windows.net/appfiles/hello.txt?se=2026-12-18T22%3A15Z&amp;sp=r&amp;spr=https&amp;sv=2026-04-06&amp;sr=b&amp;skoid=e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9&amp;sktid=37a02594-22f7-411c-9ab1-5bb5e8a6aaed&amp;skt=2026-12-18T20%3A15%3A25Z&amp;ske=2026-12-18T22%3A15%3A00Z&amp;sks=b&amp;skv=2026-04-06&amp;sig=&lt;redacted&gt;</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:15:26</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">60</span><span class="tag">Storage &middot; step 3.19</span><span class="t">Download the blob WITH the SAS token</span></div>
+<p><b>What it does:</b> Anyone holding the SAS URL can read this single blob until it expires.</p>
+<pre class="in">curl -s &#x27;https://stcloudnoteszes25.blob.core.windows.net/appfiles/hello.txt?se=2026-12-18T22%3A15Z&amp;sp=r&amp;spr=https&amp;sv=2026-04-06&amp;sr=b&amp;skoid=e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9&amp;sktid=37a02594-22f7-411c-9ab1-5bb5e8a6aaed&amp;skt=2026-12-18T20%3A15%3A25Z&amp;ske=2026-12-18T22%3A15%3A00Z&amp;sks=b&amp;skv=2026-04-06&amp;sig=&lt;redacted&gt;&#x27;</pre>
+<div class="lbl">Output</div><pre>Hello from Azure Blob Storage!
+Uploaded with az storage blob upload --auth-mode login (Entra ID, no keys).
+CSE363 - Azure bonus - 2026-12-18 22:06:26Z
+
+[HTTP 200]</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:15:26</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">61</span><span class="tag">Storage &middot; step 3.20</span><span class="t">Try the same blob WITHOUT a SAS token</span></div>
+<p><b>What it does:</b> Anonymous access is disabled on the account, so the request is rejected.</p>
+<pre class="in">curl -s -w &quot; [HTTP %{http_code}]&quot; &#x27;https://stcloudnoteszes25.blob.core.windows.net/appfiles/hello.txt&#x27;</pre>
+<div class="lbl">Output</div><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;&lt;Error&gt;&lt;Code&gt;PublicAccessNotPermitted&lt;/Code&gt;&lt;Message&gt;Public access is not permitted on this storage account.
+RequestId:f012a704-301e-001a-602c-8f8525000000
+Time:2026-12-18T20:15:29.4027676Z&lt;/Message&gt;&lt;/Error&gt;
+[HTTP 409]</pre>
+<p class="small"><span class='warn'>Result: Expected failure: HTTP 409 PublicAccessNotPermitted proves anonymous access is disabled.</span> &middot; executed 2026-12-18 22:15:27</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">62</span><span class="tag">Storage &middot; step 3.21</span><span class="t">Tamper with the SAS (change permission r -&gt; rw)</span></div>
+<p><b>What it does:</b> The signature no longer matches the parameters, so Azure refuses it: SAS tokens cannot be modified by the holder.</p>
+<pre class="in">curl -s &#x27;https://stcloudnoteszes25.blob.core.windows.net/appfiles/hello.txt?se=2026-12-18T22%3A15Z&amp;sp=rw&amp;spr=https&amp;sv=2026-04-06&amp;sr=b&amp;skoid=e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9&amp;sktid=37a02594-22f7-411c-9ab1-5bb5e8a6aaed&amp;skt=2026-12-18T20%3A15%3A25Z&amp;ske=2026-12-18T22%3A15%3A00Z&amp;sks=b&amp;skv=2026-04-06&amp;sig=&lt;redacted&gt;&#x27;</pre>
+<div class="lbl">Output</div><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;&lt;Error&gt;&lt;Code&gt;AuthenticationFailed&lt;/Code&gt;&lt;Message&gt;Server failed to authenticate the request. Make sure the value of Authorization header is formed correctly including the signature.
+RequestId:93c3ae3d-001e-0011-652c-8f7e4e000000
+Time:2026-12-18T20:15:29.7850026Z&lt;/Message&gt;&lt;AuthenticationErrorDetail&gt;Signature did not match. String to sign used was rw
+
+2026-12-18T22:15Z
+/blob/stcloudnoteszes25/appfiles/hello.txt
+e81cb1cb-fe2f-4b09XXXXXXXXXXXXXXXXXX
+37a02594-22f7-411c-9ab1-5bb5e8a6aaed
+2026-12-18T20:15:25Z
+2026-12-18T22:15:00Z
+b
+2026-04-06
+
+https
+2026-04-06
+b
+
+&lt;/AuthenticationErrorDetail&gt;&lt;/Error&gt;
+[HTTP 403]</pre>
+<p class="small"><span class='warn'>Result: Expected failure: HTTP 403 - the signature no longer matches the modified token.</span> &middot; executed 2026-12-18 22:15:27</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">63</span><span class="tag">Storage &middot; step 3.22</span><span class="t">Use a SAS after it has expired</span></div>
+<p><b>What it does:</b> A second SAS was generated with a 1-minute expiry (2026-12-18T20:16Z); after it expires the same URL is refused (temporary access).</p>
+<pre class="in">curl -s &#x27;https://stcloudnoteszes25.blob.core.windows.net/appfiles/hello.txt?se=2026-12-18T20%3A16Z&amp;sp=r&amp;spr=https&amp;sv=2026-04-06&amp;sr=b&amp;skoid=e81cb1cb-fe2f-4b09-a592-81b6c9f3c3c9&amp;sktid=37a02594-22f7-411c-9ab1-5bb5e8a6aaed&amp;skt=2026-12-18T20%3A15%3A29Z&amp;ske=2026-12-18T20%3A16%3A00Z&amp;sks=b&amp;skv=2026-04-06&amp;sig=&lt;redacted&gt;&#x27;</pre>
+<div class="lbl">Output</div><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;&lt;Error&gt;&lt;Code&gt;AuthenticationFailed&lt;/Code&gt;&lt;Message&gt;Server failed to authenticate the request. Make sure the value of Authorization header is formed correctly including the signature.
+RequestId:b16bfe45-601e-0028-042c-8f8552000000
+Time:2026-12-18T20:17:07.4374854Z&lt;/Message&gt;&lt;AuthenticationErrorDetail&gt;Signed expiry time [Fri, 18 Dec 2026 20:16:00 GMT] must be after signed start time [Fri, 18 Dec 2026 20:17:07 GMT]&lt;/AuthenticationErrorDetail&gt;&lt;/Error&gt;
+[HTTP 403]</pre>
+<p class="small"><span class='warn'>Result: Expected failure: HTTP 403 - the SAS has expired.</span> &middot; executed 2026-12-18 22:17:05</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">64</span><span class="tag">Storage &middot; step 3.23</span><span class="t">Detach the temporary restored disk</span></div>
+<p><b>What it does:</b> Recovery is complete, so the helper disk is detached (LUN 1) ...</p>
+<pre class="in">az vm disk detach -g rg-cse363-azure-bonus --vm-name vm-cloudnotes --name disk-appdata-restored -o none</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:23:53</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">65</span><span class="tag">Storage &middot; step 3.24</span><span class="t">Delete the temporary restored disk</span></div>
+<p><b>What it does:</b> ... and deleted so it does not keep costing money. The snapshot is kept as the backup.</p>
+<pre class="in">az disk delete -g rg-cse363-azure-bonus -n disk-appdata-restored --yes -o none</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:23:59</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">66</span><span class="tag">Identity &middot; step 4.6</span><span class="t">List the role assignments created for this project</span></div>
+<p><b>What it does:</b> Shows who has which role at which scope: my user is Contributor only on blob data of one account, the VM identity is Reader only on one container.</p>
+<pre class="in">az role assignment list --scope &#x27;/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25/blobServices/default/containers/appfiles&#x27; --include-inherited --query &#x27;[?contains(scope,`storageAccounts`)].{Principal:principalName, Type:principalType, Role:roleDefinitionName, Scope:scope}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Principal                             Type              Role                           Scope
+------------------------------------  ----------------  -----------------------------  -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+mohamed.abdelhaleem.2024@Aiu.edu.eg   User              Storage Blob Data Contributor  /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25
+7321c267-2722-4e61-88f7-4ef010cc9768  ServicePrincipal  Storage Blob Data Reader       /subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Storage/storageAccounts/stcloudnoteszes25/blobServices/default/containers/appfiles</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:24:05</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">67</span><span class="tag">Identity &middot; step 4.7</span><span class="t">Inspect what the Storage Blob Data Reader role allows</span></div>
+<p><b>What it does:</b> The role only contains read/list data actions: no write, no delete, no management actions.</p>
+<pre class="in">az role definition list --name &#x27;Storage Blob Data Reader&#x27; --query &#x27;[0].{Role:roleName, Actions:permissions[0].actions, DataActions:permissions[0].dataActions}&#x27; -o json</pre>
+<div class="lbl">Output</div><pre>{
+  &quot;Actions&quot;: [
+    &quot;Microsoft.Storage/storageAccounts/blobServices/containers/read&quot;,
+    &quot;Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action&quot;
+  ],
+  &quot;DataActions&quot;: [
+    &quot;Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read&quot;
+  ],
+  &quot;Role&quot;: &quot;Storage Blob Data Reader&quot;
+}</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:24:08</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">68</span><span class="tag">Identity &middot; step 4.8</span><span class="t">Least-privilege test: what can the VM identity do?</span></div>
+<p><b>What it does:</b> mi-test.sh (run on the VM) gets a managed-identity token from IMDS, then tries READ, WRITE and DELETE on the container. Only READ may succeed (Storage Blob Data Reader).</p>
+<pre class="in">scp -i ~/.ssh/cloudnotes_azure scripts/mi-test.sh azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com:~/  ;  ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;bash ~/mi-test.sh stcloudnoteszes25 appfiles&#x27;</pre>
+<div class="lbl">Output</div><pre>token received: 2079 characters
+READ  : list blobs in appfiles  -&gt; HTTP 200
+WRITE : upload hack.txt       -&gt; HTTP 403
+&lt;Code&gt;AuthorizationPermissionMismatch&lt;/Code&gt;
+DELETE: delete hello.txt      -&gt; HTTP 403
+&lt;Code&gt;AuthorizationPermissionMismatch&lt;/Code&gt;</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:24:28</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">69</span><span class="tag">Cost &middot; step 5.2</span><span class="t">List everything in the resource group (inventory for cleanup)</span></div>
+<p><b>What it does:</b> Every billable resource of the project is inside one resource group.</p>
+<pre class="in">az resource list -g rg-cse363-azure-bonus --query &#x27;[].{Name:name, Type:type, Location:location}&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Name                Type                                     Location
+------------------  ---------------------------------------  -----------
+vnet-cloudnotes     Microsoft.Network/virtualNetworks        denmarkeast
+nsg-public          Microsoft.Network/networkSecurityGroups  denmarkeast
+nsg-private         Microsoft.Network/networkSecurityGroups  denmarkeast
+pip-cloudnotes      Microsoft.Network/publicIPAddresses      denmarkeast
+vm-cloudnotesVMNic  Microsoft.Network/networkInterfaces      denmarkeast
+vm-cloudnotes       Microsoft.Compute/virtualMachines        denmarkeast
+osdisk-cloudnotes   Microsoft.Compute/disks                  denmarkeast
+disk-appdata        Microsoft.Compute/disks                  denmarkeast
+stcloudnoteszes25   Microsoft.Storage/storageAccounts        denmarkeast
+snap-appdata-1      Microsoft.Compute/snapshots              denmarkeast</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:24:41</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">70</span><span class="tag">Cost &middot; step 5.1</span><span class="t">Create a monthly 15 USD budget for the resource group</span></div>
+<p><b>What it does:</b> The CLI&#x27;s az consumption budget create uses an old API version that this subscription rejects, so the Cost Management REST API is called with az rest. The budget tracks the project&#x27;s spending against 15 USD/month (the whole student credit is 100 USD).</p>
+<pre class="in">az rest --method put --url &#x27;https://management.azure.com/subscriptions/6bb65a64-cb31-4406-b2ed-33c337b962a5/resourceGroups/rg-cse363-azure-bonus/providers/Microsoft.Consumption/budgets/budget-cse363-bonus?api-version=2023-05-01&#x27; --body @scripts/budget.json -o table</pre>
+<div class="lbl">Output</div><pre>Name                 Amount    TimeGrain
+-------------------  --------  -----------
+budget-cse363-bonus  15.0      Monthly</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 22:24:51</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">71</span><span class="tag">Networking &middot; step 1.19</span><span class="t">Allow HTTPS (443) from the Internet</span></div>
+<p><b>What it does:</b> Mobile browsers try https:// first; with 443 closed the request timed out (ERR_CONNECTION_TIMED_OUT on a phone). Port 443 is opened for the Caddy HTTPS reverse proxy; SSH stays restricted.</p>
+<pre class="in">az network nsg rule create -g rg-cse363-azure-bonus --nsg-name nsg-public -n Allow-HTTPS-Internet --priority 105 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --source-port-ranges &#x27;*&#x27; --destination-address-prefixes &#x27;*&#x27; --destination-port-ranges 443 --description &#x27;Public HTTPS traffic (Caddy + Lets Encrypt)&#x27; -o table</pre>
+<div class="lbl">Output</div><pre>Access    Description                                  DestinationAddressPrefix    DestinationPortRange    Direction    Name                  Priority    Protocol    ProvisioningState    ResourceGroup          SourceAddressPrefix    SourcePortRange
+--------  -------------------------------------------  --------------------------  ----------------------  -----------  --------------------  ----------  ----------  -------------------  ---------------------  ---------------------  -----------------
+Allow     Public HTTPS traffic (Caddy + Lets Encrypt)  *                           443                     Inbound      Allow-HTTPS-Internet  105         Tcp         Succeeded            rg-cse363-azure-bonus  Internet               *</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:35:09</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">72</span><span class="tag">Compute &middot; step 2.10</span><span class="t">Copy the Caddy configuration to the VM</span></div>
+<p><b>What it does:</b> Uploads the Caddyfile and the new docker-compose.yml (Flask now only exposed internally; Caddy publishes 80 and 443).</p>
+<pre class="in">scp -i ~/.ssh/cloudnotes_azure app/Caddyfile app/docker-compose.yml azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com:~/app/</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:35:32</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">73</span><span class="tag">Compute &middot; step 2.11</span><span class="t">Start Caddy (HTTPS reverse proxy) with Docker Compose</span></div>
+<p><b>What it does:</b> Recreates the stack: the Flask container keeps its data on the managed disk (only port 5000 internally), Caddy publishes 80/443, terminates TLS with a Let&#x27;s Encrypt certificate and redirects HTTP to HTTPS.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;cd ~/app &amp;&amp; sudo docker compose up -d &amp;&amp; sudo docker ps&#x27;</pre>
+<div class="lbl">Output</div><pre> Container cloudnotes  Running
+ Container caddy  Running
+CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS          PORTS                                                                                             NAMES
+3159a29ffeb6   caddy:2-alpine   &quot;caddy run --config …&quot;   46 seconds ago   Up 44 seconds   0.0.0.0:80-&gt;80/tcp, [::]:80-&gt;80/tcp, 0.0.0.0:443-&gt;443/tcp, [::]:443-&gt;443/tcp, 443/udp, 2019/tcp   caddy
+5e7a271791b6   cloudnotes:1.0   &quot;gunicorn -w 2 -b 0.…&quot;   47 seconds ago   Up 45 seconds   5000/tcp                                                                                          cloudnotes</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:36:26</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">74</span><span class="tag">Compute &middot; step 2.12</span><span class="t">Test HTTPS and the HTTP-&gt;HTTPS redirect</span></div>
+<p><b>What it does:</b> https:// must answer 200 with a valid publicly trusted certificate; http:// must redirect (308) to https://.</p>
+<pre class="in">curl -s -o NUL -w &#x27;https -&gt; HTTP %{http_code}, TLS verify=%{ssl_verify_result} (0 = valid), %{time_total}s&#x27; https://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/ ; curl -s -o NUL -w &#x27; | http -&gt; HTTP %{http_code} redirect to %{redirect_url}&#x27; http://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/</pre>
+<div class="lbl">Output</div><pre>https -&gt; HTTP 200, TLS verify=0 (0 = valid), 0.592766s
+ | http -&gt; HTTP 308 redirect to https://cloudnotes-zes25.denmarkeast.cloudapp.azure.com/</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:36:28</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">75</span><span class="tag">Compute &middot; step 2.13</span><span class="t">Show the TLS certificate</span></div>
+<p><b>What it does:</b> Opens a TLS connection and prints the server certificate: issued by a public CA (Let&#x27;s Encrypt) for the VM&#x27;s DNS name, so phones and browsers trust it without warnings.</p>
+<pre class="in">$t=New-Object Net.Sockets.TcpClient(&#x27;cloudnotes-zes25.denmarkeast.cloudapp.azure.com&#x27;,443); $s=New-Object Net.Security.SslStream($t.GetStream()); $s.AuthenticateAsClient(&#x27;cloudnotes-zes25.denmarkeast.cloudapp.azure.com&#x27;); $c=New-Object Security.Cryptography.X509Certificates.X509Certificate2($s.RemoteCertificate); &#x27;Subject : &#x27;+$c.Subject; &#x27;Issuer  : &#x27;+$c.Issuer; &#x27;Valid   : &#x27;+$c.NotBefore.ToString(&#x27;yyyy-MM-dd&#x27;)+&#x27; -&gt; &#x27;+$c.NotAfter.ToString(&#x27;yyyy-MM-dd&#x27;); &#x27;Protocol: &#x27;+$s.SslProtocol; $t.Close()</pre>
+<div class="lbl">Output</div><pre>Subject : CN=cloudnotes-zes25.denmarkeast.cloudapp.azure.com
+Issuer  : CN=YE2, O=Let&#x27;s Encrypt, C=US
+Valid   : 2026-12-18 -&gt; 2027-03-18
+Protocol: Tls13</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:36:39</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">76</span><span class="tag">Compute &middot; step 2.14</span><span class="t">Upload the mobile-friendly template</span></div>
+<p><b>What it does:</b> Adds a CSS media query (max-width 760px) so on phones the page becomes one column with a full-width header and large buttons.</p>
+<pre class="in">scp -i ~/.ssh/cloudnotes_azure app/templates/base.html azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com:~/app/templates/</pre>
+<div class="lbl">Output</div><pre>(no output)</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:43:48</p>
+</div><div class="cmd">
+<div class="hd"><span class="num">77</span><span class="tag">Compute &middot; step 2.15</span><span class="t">Rebuild and restart only the web container</span></div>
+<p><b>What it does:</b> docker compose rebuilds the cloudnotes image with the new template and recreates only that container; Caddy and the notes on the managed disk are untouched.</p>
+<pre class="in">ssh -i ~/.ssh/cloudnotes_azure azureuser@cloudnotes-zes25.denmarkeast.cloudapp.azure.com &#x27;cd ~/app &amp;&amp; sudo docker compose up -d --build web &amp;&amp; sudo docker ps&#x27;</pre>
+<div class="lbl">Output</div><pre> Container cloudnotes  Recreate
+ Container cloudnotes  Recreated
+ Container cloudnotes  Starting
+ Container cloudnotes  Started
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS                  PORTS                                                                                             NAMES
+b7c850c67569   cloudnotes:1.0   &quot;gunicorn -w 2 -b 0.…&quot;   1 second ago    Up Less than a second   5000/tcp                                                                                          cloudnotes
+3159a29ffeb6   caddy:2-alpine   &quot;caddy run --config …&quot;   8 minutes ago   Up 8 minutes            0.0.0.0:80-&gt;80/tcp, [::]:80-&gt;80/tcp, 0.0.0.0:443-&gt;443/tcp, [::]:443-&gt;443/tcp, 443/udp, 2019/tcp   caddy</pre>
+<p class="small"><span class='ok'>Result: success</span> &middot; executed 2026-12-18 23:43:51</p>
+</div>
+<h2>Commands used inside the VM (via SSH)</h2>
+<table><tr><th style="width:44%">Command (inside the VM)</th><th>What it does</th></tr>
+<tr><td class="mono">readlink -f /dev/disk/azure/scsi1/lun0</td><td>finds the Linux device of the data disk attached at LUN 0 (here /dev/sdc)</td></tr>
+<tr><td class="mono">mkfs.ext4 -L appdata /dev/sdc</td><td>creates an ext4 file system on the empty managed disk</td></tr>
+<tr><td class="mono">echo "UUID=... /mnt/appdata ext4 defaults,nofail 0 2" &gt;&gt; /etc/fstab; mount -a</td><td>mounts the disk now and at every boot (by UUID; nofail keeps the VM bootable if the disk is detached)</td></tr>
+<tr><td class="mono">apt-get install -y docker.io docker-compose-v2</td><td>installs Docker Engine and the Compose plugin</td></tr>
+<tr><td class="mono">systemctl enable --now docker; usermod -aG docker azureuser</td><td>starts Docker at boot and lets the admin user use it</td></tr>
+<tr><td class="mono">docker compose up -d --build</td><td>builds the image from the Dockerfile and starts the container in the background</td></tr>
+<tr><td class="mono">docker compose stop / start / down</td><td>stops, starts or removes the container (used in persistence and recovery tests)</td></tr>
+<tr><td class="mono">docker ps; docker images</td><td>lists running containers / local images</td></tr>
+<tr><td class="mono">mount -o ro,noload /dev/sdd /mnt/restore</td><td>mounts the disk restored from the snapshot read-only</td></tr>
+<tr><td class="mono">cp -p /mnt/restore/notes.db /mnt/appdata/</td><td>copies the recovered database back to the live disk</td></tr>
+<tr><td class="mono">curl -H Metadata:true http://169.254.169.254/metadata/identity/oauth2/token?...</td><td>asks IMDS for an Entra ID token of the VM's managed identity</td></tr>
+</table>
+<h2>Cleanup after the demo (not executed yet)</h2>
+<p>Run after recording the demo video to stop all charges (also in <span class="mono">scripts/cleanup.ps1</span>):</p>
+<pre class="in"># delete the whole project (VM, disks, snapshot, IP, VNet, NSGs, storage, budget, role assignments on its resources)
+az group delete --name rg-cse363-azure-bonus --yes --no-wait
+
+# (optional) the empty resource group from an earlier attempt and the Network Watcher created automatically
+az group delete --name rg-azure-bonus --yes --no-wait
+
+# verify nothing is left
+az group list -o table</pre>
+</body></html>

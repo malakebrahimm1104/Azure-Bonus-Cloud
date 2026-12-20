@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Add a note</h2>
+  <form method="post">
+    <input type="text" name="text" placeholder="Write something to store on the Azure Managed Disk…" maxlength="500" required>
+    <button type="submit">Save note</button>
+  </form>
+  <p class="muted">Stored in SQLite at <code>{{ db_path }}</code> → bind mount of the managed data disk
+    <code>/mnt/appdata</code>. Container: <code>{{ container_host }}</code></p>
+</div>
+<div class="card" style="margin-top:20px">
+  <h2>Notes ({{ notes|length }})</h2>
+  {% if notes %}
+  <table>
+    <tr><th>#</th><th>Note</th><th>Created</th><th></th></tr>
+    {% for n in notes %}
+    <tr>
+      <td>{{ n.id }}</td><td>{{ n.text }}</td><td class="muted">{{ n.created }}</td>
+      <td><form method="post" action="/delete/{{ n.id }}"><button class="link" type="submit">delete</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No notes yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

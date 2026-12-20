@@ -1,0 +1,8 @@
+# Caddy reverse proxy in front of the Flask container.
+# Caddy obtains and renews a free TLS certificate from Let's Encrypt automatically
+# (HTTP-01 / TLS-ALPN challenge over ports 80/443) and redirects http:// to https://.
+cloudnotes-zes25.denmarkeast.cloudapp.azure.com {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:5000
+}
